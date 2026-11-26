@@ -10,7 +10,7 @@ license. `src/raptor_bench/indexing.py` adapts global/local UMAP + GMM/BIC soft
 clustering and recursive cluster summarization from upstream `cluster_utils.py`
 and `cluster_tree_builder.py`. This is adapted research code, not an independently
 invented algorithm. We do not import upstream's package at runtime: its eager
-imports/default providers and old dependency pins are unsuitable for this gateway.
+imports/default providers and old dependency pins are unsuitable for this benchmark.
 
 ## Kept
 
@@ -32,8 +32,9 @@ imports/default providers and old dependency pins are unsuitable for this gatewa
 - Tree construction stops without parent calls when clustering would not reduce
   node count. Small groups stop at `reduction_dimension + 1` nodes, as upstream.
 - Local GMM/UMAP settings and covariance regularization are explicit; no fine-tuning.
-- projectAAL/DeepSeek replace the GPT summarizer/readers. Output schema and token
-  caps differ; tokenizer budgeting includes node labels and separators.
+- Direct Featherless `zai-org/GLM-5.3-Flash` replaces the GPT summarizer/readers.
+  The same model/settings are used across all retrieval conditions. Output schema
+  and token caps differ; tokenizer budgeting includes node labels and separators.
 - JSON caches replace untrusted pickle. Cache identities include code fingerprint,
   resolved embedding revision, sources, summarizer settings, tree settings and seed.
 - Adapter errors propagate instead of being converted to empty strings. Empty or

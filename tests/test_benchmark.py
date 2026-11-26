@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import httpx
 import numpy as np
@@ -137,9 +138,9 @@ def test_musique_gold_support_and_decomposition_are_not_source(tmp_path):
 def api(tmp_path, monkeypatch, handler, limits=None):
     monkeypatch.setenv("TEST_KEY", "synthetic-credential")
     config = ProviderConfig(
-        base_url="https://gateway.example/functions/v1/v1-chat",
+        base_url="https://api.featherless.ai/v1",
         key_env="TEST_KEY",
-        model="featherless/fixture",
+        model="fixture/model",
     )
     ledger = Budget(
         tmp_path / "budget.json",
@@ -185,7 +186,7 @@ def test_gateway_route_caching_and_secret_safety(tmp_path, monkeypatch):
         assert not client.complete([{"role": "user", "content": "hello"}], "answer")["cache_hit"]
         assert client.complete([{"role": "user", "content": "hello"}], "answer")["cache_hit"]
         assert len(requests) == 1
-        assert requests[0].url.path == "/functions/v1/v1-chat/completions"
+        assert requests[0].url.path == "/v1/chat/completions"
         assert requests[0].headers["authorization"] == "Bearer synthetic-credential"
         for file in tmp_path.rglob("*.json*"):
             assert "synthetic-credential" not in file.read_text()
@@ -381,13 +382,62 @@ def test_catalog_uses_separate_route_with_current_sdk(tmp_path, monkeypatch):
 
     def handler(request):
         seen.append(request)
-        return httpx.Response(200, json={"data": [{"id": "featherless/fixture"}]})
+        return httpx.Response(200, json={"data": [{"id": "fixture/model"}]})
 
     client = api(tmp_path, monkeypatch, handler, Limits())
-    client.config.models_url = "https://gateway.example/functions/v1/v1-models"
+    client.config.models_url = "https://api.featherless.ai/v1/models"
     try:
-        assert client.catalog() == {"data": [{"id": "featherless/fixture"}]}
-        assert seen[0].url.path == "/functions/v1/v1-models"
+        assert client.catalog() == {"data": [{"id": "fixture/model"}]}
+        assert seen[0].url.path == "/v1/models"
         assert not (tmp_path / "budget.json").exists()
+    finally:
+        client.close()
+
+
+@pytest.mark.parametrize("source", ["defaults", "checked-in"])
+def test_direct_featherless_uses_own_key_and_chat_route(tmp_path, monkeypatch, source):
+    from raptor_bench.config import load_config
+
+    monkeypatch.setenv("FEATHERLESS_KEY", "synthetic-featherless-key")
+    monkeypatch.delenv("PROJECTAAL_API_KEY", raising=False)
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    if source == "checked-in":
+        config = load_config(Path(__file__).parents[1] / "configs/featherless.yaml")
+        provider = config.reader
+        assert config.summarizer is None
+        limits = config.limits
+    else:
+        provider = ProviderConfig(
+            base_url="https://api.featherless.ai/v1", model="zai-org/GLM-5.3-Flash"
+        )
+        limits = Limits()
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json=response())
+
+    client = Gateway(
+        provider,
+        tmp_path / "cache",
+        Budget(tmp_path / "budget.json", limits),
+        WordTokenizer(),
+        tmp_path / "events.jsonl",
+        transport=httpx.MockTransport(handler),
+    )
+    try:
+        with pytest.raises(BudgetExceeded):
+            client.complete([{"role": "user", "content": "hello"}], "answer")
+        assert not requests
+        client.budget = Budget(
+            tmp_path / "budget.json",
+            Limits(max_calls=1, max_input_tokens=1000, max_output_tokens=1000),
+        )
+        client.complete([{"role": "user", "content": "hello"}], "answer")
+        assert str(requests[0].url) == "https://api.featherless.ai/v1/chat/completions"
+        assert requests[0].headers["authorization"] == "Bearer synthetic-featherless-key"
+        assert json.loads(requests[0].content)["model"] == "zai-org/GLM-5.3-Flash"
+        for file in tmp_path.rglob("*.json*"):
+            assert "synthetic-featherless-key" not in file.read_text(encoding="utf-8")
     finally:
         client.close()

@@ -1,7 +1,8 @@
 # RAPTOR - Lab 03, section 3.3 item 4
 
 A controlled **adapted reproduction and additional evaluation**, using the user's
-projectAAL gateway (Featherless models through the OpenAI SDK) or DeepSeek.
+direct Featherless API through the OpenAI SDK. The reader and summarizer both use
+`zai-org/GLM-5.3-Flash`.
 No OpenAI service key is required.
 
 The benchmark compares **BM25**, **SBERT leaf-only**, and **RAPTOR collapsed-tree**
@@ -41,7 +42,7 @@ For real evaluation, install the model extra (CPU PyTorch index is configured):
 
 ```powershell
 uv sync --locked --extra models
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Edit `.env` locally. Keep `.env`, raw data, weights, caches and run artifacts out
@@ -49,50 +50,64 @@ of Git. The upstream source is an unmodified **pinned Git submodule** under
 `third_party/raptor`, not code authored by this team. Use `git clone --recurse-submodules`
 when making another checkout. See [method and attribution](docs/method.md).
 
-## 2. projectAAL gateway
+## 2. Direct Featherless API
 
-`configs/projectaal.yaml` records the settings shown in the user's API Keys page:
+`configs/featherless.yaml` uses the direct endpoint documented by
+[Featherless](https://featherless.ai/docs/quickstart-guide):
 
-- API key: local `PROJECTAAL_API_KEY` (project token with `pal_` prefix).
-- Base: `https://fekvbeqwpqhlpimdemxo.supabase.co/functions/v1/v1-chat`.
-- Completion suffix: **`/completions`**, yielding `/v1-chat/completions`.
-- Separate catalog: `/functions/v1/v1-models`.
-- Candidate model: `featherless/deepseek-v3.1`; availability is **not yet verified**.
+- API key: local `FEATHERLESS_KEY` in `.env`.
+- Base: `https://api.featherless.ai/v1`.
+- Completion suffix: `/chat/completions`.
+- Catalog: `https://api.featherless.ai/v1/models`.
+- Reader and summarizer: `zai-org/GLM-5.3-Flash`, temperature 0, output cap 512.
 
-We use `OpenAI(...).post('/completions', cast_to=ChatCompletion, body=...)` so the
-SDK does not append another `/chat` segment. Mock transport tests verify the exact
-outgoing path. A real authenticated preflight is still required. Do not substitute
-a Featherless upstream key or an OpenAI key for the projectAAL token.
+Use the exact model ID without a `featherless/` prefix. The adapter uses
+`OpenAI(...).post('/chat/completions', cast_to=ChatCompletion, body=...)`.
+A synthetic direct request returned HTTP 200 and the exact requested model on
+2026-11-26. This confirms access for that request; it is not a dataset result.
+See the [migration validation record](docs/validation-featherless-2026-11-26.md)
+for live prompt checks and remaining embedding/environment limitations.
+The old projectAAL and DeepSeek configs have been replaced by this config.
+Your existing `.env` is retained; only `FEATHERLESS_KEY` is used for inference.
 
 ```powershell
 # Reads the configured catalog; does not request a completion.
-uv run raptor-bench preflight --config configs/projectaal.yaml --out runs/preflight
+uv run raptor-bench preflight --config configs/featherless.yaml --out runs/featherless-catalog
 ```
 
-To make even one completion, edit `limits` in a **copy** of the YAML. Defaults are
-zero and disable inference. Set a deliberate max call count, reserved input-token
-allowance and reserved output-token allowance. Then:
+To run an inference preflight, copy the YAML and set its `limits` block to:
+
+```yaml
+limits:
+  max_calls: 1
+  max_input_tokens: 1000
+  max_output_tokens: 512
+```
 
 ```powershell
-uv run raptor-bench preflight --config configs/local-pilot.yaml --out runs/preflight-call --call
+Copy-Item configs/featherless.yaml configs/local-preflight.yaml
+# Edit limits in configs/local-preflight.yaml as shown above, then run:
+uv run raptor-bench preflight --config configs/local-preflight.yaml --out runs/featherless-preflight --call
 ```
 
-Limits apply **per output directory**, across retries/resumes. Preflight and other
+For a dataset pilot, copy `configs/featherless.yaml` to
+`configs/local-pilot.yaml` and choose separate allowances for indexing and reader
+calls. Copy it to `configs/local-final.yaml` after calibration and freeze the
+model/settings. Checked-in limits are zero and disable inference.
+
+Limits apply per output directory, across retries/resumes. Preflight and dataset
 run directories have separate allowances: budget for their sum. Calls are reserved
-before requests, including failures. Input token reservations use twice a local
-cl100k estimate plus message overhead, not an exact provider billing guarantee.
-Output reservations use configured `max_output_tokens`; usage is recorded when
-returned. There is no automatic USD ceiling without verified gateway pricing.
-Check the account balance/plan and choose conservative allowances first.
+before requests, including failures. Input reservations use twice a local cl100k
+estimate plus message overhead, not an exact provider billing guarantee. Output
+reservations use configured `max_output_tokens`; usage is recorded when returned.
+There is no automatic USD ceiling; reservations are not a billing measurement.
 
 401/402/403/other permanent 4xx errors stop immediately. 408/429/5xx and connection
-errors have at most three attempts. Redirects and SDK automatic retry are disabled;
-there is no model/provider fallback. Truncated or empty successful responses stop
-explicitly and are not cached as valid summaries.
-
-`configs/deepseek.yaml` is a separate optional provider config. Replace its model
-placeholder with an ID verified for the actual account. A DeepSeek model routed
-through Featherless is not automatically an independent second model.
+errors have at most three attempts within the configured allowance. Redirects and
+SDK automatic retry are disabled. Truncated or empty responses stop explicitly
+and are not cached as valid summaries. A changed model/provider requires a new
+output directory; old provider caches and partial runs must not be resumed under
+the new config.
 
 ## 3. Obtain official dataset files
 

@@ -1,7 +1,8 @@
 # Frozen evaluation protocol - Lab 03 section 3.3 item 4
 
-Status: implementation prepared; real inference, model entitlement and research
-scores still require credentials, a deliberate allowance, and authenticated pilot.
+Status: direct Featherless GLM access verified with a synthetic request. Full
+dataset evaluation still requires a deliberate allowance, authenticated pilot and
+a working embedding environment; no research scores have been measured.
 
 ## Requirement mapping
 
@@ -21,8 +22,9 @@ scores still require credentials, a deliberate allowance, and authenticated pilo
 - 100 final questions per dataset from labeled official dev, selected with seed 42.
   QuALITY max five per article; MuSiQue group by identical context bundle.
 - BM25, SBERT-only and RAPTOR with the same primary reader. Do not change reader
-  or model settings for a single method. DeepSeek replication is optional and must
-  include both dense and RAPTOR on the same frozen questions.
+  or model settings for a single method. Use direct Featherless
+  `zai-org/GLM-5.3-Flash` for both the reader and summarizer. Additional model
+  comparisons must repeat all retrieval conditions on the same frozen questions.
 - Fit indexing independently per source, including evaluation source documents;
   this is unsupervised access to the supplied evidence, not fitting to gold labels.
 - Summary model/config fixed before final; both dense and RAPTOR use identical
@@ -46,9 +48,9 @@ may remain; bundle grouping is weaker than a full source-overlap component split
 
 ## Before a paid run
 
-Verify exact gateway hostname copied from the API Keys page, model catalog and
-plan access, final HTTP route, supported decoding fields, context cap, reasoning
-mode and provider usage reporting. Set per-run call/token reservations plus an
+Verify the direct Featherless endpoint (`https://api.featherless.ai/v1`), model
+catalog and plan access, `/chat/completions` route, decoding fields, context cap,
+reasoning mode and provider usage reporting. Set per-run call/token reservations plus an
 account credit limit where available. Their sum across runs determines exposure.
 One successful catalog query is not proof a model is permitted for inference.
 

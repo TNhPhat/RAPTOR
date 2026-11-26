@@ -60,7 +60,7 @@ class Budget:
 
 
 class Gateway:
-    """Use the screenshot's /v1-chat/completions route without /chat duplication.
+    """Send OpenAI-compatible requests to an explicit provider route.
 
     API key is read only from the configured local environment variable. SDK retry
     is disabled; all attempts pass through the persistent run budget. Redirects

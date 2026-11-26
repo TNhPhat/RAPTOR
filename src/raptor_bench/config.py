@@ -42,9 +42,9 @@ class Example(Record):
 
 class ProviderConfig(Record):
     base_url: str
-    completion_path: str = "/completions"
+    completion_path: str = "/chat/completions"
     models_url: str | None = None
-    key_env: str = "PROJECTAAL_API_KEY"
+    key_env: str = "FEATHERLESS_KEY"
     model: str
     temperature: float | None = 0
     max_output_tokens: int = Field(default=256, ge=1, le=8192)

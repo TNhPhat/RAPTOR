@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 
 def main() -> None:
-    """Prepare manifests, preflight a gateway, run evaluation, or generate reports."""
+    """Prepare manifests, preflight a provider, run evaluation, or generate reports."""
     load_dotenv(override=False)
     for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ.setdefault(name, "1")

@@ -1,12 +1,12 @@
-# Proposed gateway settings read from the user's screenshot; preflight before benchmarking.
+# Direct Featherless API; GLM identity verified by a synthetic request on 2026-11-26.
 reader:
-  base_url: https://fekvbeqwpqhlpimdemxo.supabase.co/functions/v1/v1-chat
-  completion_path: /completions
-  models_url: https://fekvbeqwpqhlpimdemxo.supabase.co/functions/v1/v1-models
-  key_env: PROJECTAAL_API_KEY
-  model: featherless/deepseek-v3.1
+  base_url: https://api.featherless.ai/v1
+  completion_path: /chat/completions
+  models_url: https://api.featherless.ai/v1/models
+  key_env: FEATHERLESS_KEY
+  model: zai-org/GLM-5.3-Flash
   temperature: 0
-  max_output_tokens: 256
+  max_output_tokens: 512
   timeout_seconds: 120
 summarizer: null  # Same provider/model/settings as reader; separate cache purpose.
 embedding:
