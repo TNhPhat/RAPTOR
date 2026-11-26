@@ -6,6 +6,8 @@ reader:
   key_env: FEATHERLESS_KEY
   model: zai-org/GLM-5.3-Flash
   temperature: 0
+  extra_body:
+    reasoning_effort: low  # Declare the same decoding setting for both roles.
   max_output_tokens: 512
   timeout_seconds: 120
 summarizer: null  # Same provider/model/settings as reader; separate cache purpose.

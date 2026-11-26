@@ -59,14 +59,22 @@ when making another checkout. See [method and attribution](docs/method.md).
 - Base: `https://api.featherless.ai/v1`.
 - Completion suffix: `/chat/completions`.
 - Catalog: `https://api.featherless.ai/v1/models`.
-- Reader and summarizer: `zai-org/GLM-5.3-Flash`, temperature 0, output cap 512.
+- Reader and summarizer: `zai-org/GLM-5.3-Flash`, temperature 0,
+  `reasoning_effort: low`, output cap 512.
+
+GLM defaults to maximum reasoning effort. The config explicitly selects `low`
+for both roles after a synthetic pipeline run exhausted a 512-token summary cap.
+The cap still includes provider reasoning/output tokens; this setting does not
+guarantee every source will fit. See [Featherless model guidance](https://webflowcms.featherless.ai/blog/glm-5-3-flash-is-live-on-featherless).
 
 Use the exact model ID without a `featherless/` prefix. The adapter uses
 `OpenAI(...).post('/chat/completions', cast_to=ChatCompletion, body=...)`.
 A synthetic direct request returned HTTP 200 and the exact requested model on
 2026-11-26. This confirms access for that request; it is not a dataset result.
 See the [migration validation record](docs/validation-featherless-2026-11-26.md)
-for live prompt checks and remaining embedding/environment limitations.
+for the initial provider checks. The later [full-pipeline smoke record](docs/smoke-full-pipeline-2026-11-26.md)
+verifies real SBERT, clustering, live GLM calls, reporting and resume on synthetic
+fixtures; it also records the reasoning-cap issue and explicit `low` setting.
 The old projectAAL and DeepSeek configs have been replaced by this config.
 Your existing `.env` is retained; only `FEATHERLESS_KEY` is used for inference.
 

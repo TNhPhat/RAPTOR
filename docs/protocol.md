@@ -1,8 +1,9 @@
 # Frozen evaluation protocol - Lab 03 section 3.3 item 4
 
-Status: direct Featherless GLM access verified with a synthetic request. Full
-dataset evaluation still requires a deliberate allowance, authenticated pilot and
-a working embedding environment; no research scores have been measured.
+Status: end-to-end synthetic smoke passed with real SBERT and live Featherless
+GLM; see `smoke-full-pipeline-2026-11-26.md`. Real dataset evaluation still requires
+a deliberate allowance, an authenticated pilot and sufficient resources for the
+larger workload; no research scores have been measured.
 
 ## Requirement mapping
 
@@ -23,8 +24,9 @@ a working embedding environment; no research scores have been measured.
   QuALITY max five per article; MuSiQue group by identical context bundle.
 - BM25, SBERT-only and RAPTOR with the same primary reader. Do not change reader
   or model settings for a single method. Use direct Featherless
-  `zai-org/GLM-5.3-Flash` for both the reader and summarizer. Additional model
-  comparisons must repeat all retrieval conditions on the same frozen questions.
+  `zai-org/GLM-5.3-Flash` with explicit `reasoning_effort: low` for both the
+  reader and summarizer. Additional model comparisons must repeat all retrieval
+  conditions on the same frozen questions.
 - Fit indexing independently per source, including evaluation source documents;
   this is unsupervised access to the supplied evidence, not fitting to gold labels.
 - Summary model/config fixed before final; both dense and RAPTOR use identical
