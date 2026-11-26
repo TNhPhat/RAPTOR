@@ -1,0 +1,30 @@
+# Proposed gateway settings read from the user's screenshot; preflight before benchmarking.
+reader:
+  base_url: https://fekvbeqwpqhlpimdemxo.supabase.co/functions/v1/v1-chat
+  completion_path: /completions
+  models_url: https://fekvbeqwpqhlpimdemxo.supabase.co/functions/v1/v1-models
+  key_env: PROJECTAAL_API_KEY
+  model: featherless/deepseek-v3.1
+  temperature: 0
+  max_output_tokens: 256
+  timeout_seconds: 120
+summarizer: null  # Same provider/model/settings as reader; separate cache purpose.
+embedding:
+  model: sentence-transformers/multi-qa-mpnet-base-cos-v1
+  revision: main  # Resolved HF commit is recorded and included in tree cache keys.
+  device: cpu
+tree:
+  chunk_tokens: 100
+  reduction_dimension: 10
+  max_clusters: 50
+  membership_threshold: 0.1
+  max_layers: 5
+  cluster_tokens: 3500
+budget_tokens: 2000
+methods: [bm25, dense, raptor]
+seed: 42
+# ZERO disables inference. Set deliberate limits after checking credit/quota.
+limits:
+  max_calls: 0
+  max_input_tokens: 0
+  max_output_tokens: 0

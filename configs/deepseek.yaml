@@ -1,0 +1,16 @@
+# Copy projectaal.yaml to retain all tree controls if changing them.
+reader:
+  base_url: https://api.deepseek.com
+  completion_path: /chat/completions
+  key_env: DEEPSEEK_API_KEY
+  model: REPLACE_WITH_VERIFIED_MODEL_ID
+  temperature: 0
+  max_output_tokens: 256
+summarizer: null
+methods: [bm25, dense, raptor]
+budget_tokens: 2000
+seed: 42
+limits:
+  max_calls: 0
+  max_input_tokens: 0
+  max_output_tokens: 0

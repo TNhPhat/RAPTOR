@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Benchmark local datasets, credentials, generated evidence and caches
+.env.*
+!.env.example
+data/
+runs/
+artifacts/
+.cache/
+.uv-cache/
+.python/
+.tmp/
+configs/local-*.yaml
