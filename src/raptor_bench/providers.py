@@ -100,7 +100,7 @@ class Gateway:
         if not self.config.models_url:
             raise ValueError("No models_url configured")
         try:
-            return self.client.get(self.config.models_url, cast_to=dict)
+            return self.client.get(self.config.models_url, cast_to=dict[str, object])
         except APIStatusError as error:
             raise ProviderFailure(error.status_code) from None
         except APIConnectionError:

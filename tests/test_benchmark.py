@@ -374,3 +374,20 @@ def test_sbert_pins_snapshot_without_transformers_private_metadata(tmp_path, mon
     assert encoder.encode(["short input"]).shape == (1, 3)
     with pytest.raises(ValueError, match="exceeds"):
         encoder.encode(["this input has more than four words"])
+
+
+def test_catalog_uses_separate_route_with_current_sdk(tmp_path, monkeypatch):
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json={"data": [{"id": "featherless/fixture"}]})
+
+    client = api(tmp_path, monkeypatch, handler, Limits())
+    client.config.models_url = "https://gateway.example/functions/v1/v1-models"
+    try:
+        assert client.catalog() == {"data": [{"id": "featherless/fixture"}]}
+        assert seen[0].url.path == "/functions/v1/v1-models"
+        assert not (tmp_path / "budget.json").exists()
+    finally:
+        client.close()
