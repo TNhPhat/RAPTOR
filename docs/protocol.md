@@ -11,17 +11,18 @@ larger workload; no research scores have been measured.
    source chunks and 2,000-token context. Reference question: RAPTOR paper Table 2
    compares the same tree contribution with UnifiedQA. Replacement reader and
    subsets mean our scores are not numerically equivalent to the published scores.
-2. Additional dataset: MuSiQue-Ans multi-hop QA on a paragraph bundle, not one of
-   RAPTOR's original NarrativeQA/QASPER/QuALITY datasets.
+2. Additional evaluation: LongBench v1 HotpotQA and 2WikiMQA with their supplied
+   multi-document contexts. MuSiQue-Ans uses a separate manifest workflow.
 3. Report adaptations, quantitative results, errors and protocol differences.
 
 ## Frozen choices
 
-- 10 pilot questions per dataset from train, 30 calibration from train; group/source
-  disjoint via excluded manifests. Pilot is debugging, calibration is configuration
-  selection, not model weight training.
-- 100 final questions per dataset from labeled official dev, selected with seed 42.
-  QuALITY max five per article; MuSiQue group by identical context bundle.
+- QuALITY validation uses 18 official train articles. Reporting uses 18 official
+  dev articles. Seed 42 samples sorted eligible article IDs independently in each
+  split and keeps all questions from both writers. The report pool excludes
+  article IDs and exact texts present in train. Validation selects configurations.
+- LongBench supplies both tasks under its test split. Each report cohort contains
+  all 200 examples. The grouping key is a SHA-256 of the context bundle.
 - BM25, SBERT-only and RAPTOR with the same primary reader. Do not change reader
   or model settings for a single method. Use direct Featherless
   `zai-org/GLM-5.3-Flash` with explicit `reasoning_effort: low` for both the
@@ -36,17 +37,18 @@ larger workload; no research scores have been measured.
 
 ## Metrics and inference limits
 
-QuALITY Accuracy and MuSiQue Answer F1/EM are separate tables. Confidence intervals
+QuALITY Accuracy and per-dataset LongBench and MuSiQue Answer F1/EM are separate
+tables. Confidence intervals
 resample groups, not API repeats. Report requested/completed/invalid/missing, HARD
 sample count, usage, indexing calls/time, and query latency. A small sample has wide
 uncertainty; API temperature zero does not imply determinism. No hypothesis test or
 statistical significance is claimed by this version; paired bootstrap CI is provided.
 
-Manifests record source hashes, source split supplied by the user and exclusions.
-Verify that the actual official file matches `--split`. The loader cannot prove the
-filename/source split, near-duplicate independence, latent question-family
-independence or absence of pretraining contamination. Shared MuSiQue paragraphs
-may remain; bundle grouping is weaker than a full source-overlap component split.
+The frozen manifest records the archive revisions, original member hashes,
+payload hashes and the mapping from groups to question IDs. The loader checks
+every selected file and ID against the manifest. Exact-match checks cover textual
+duplicates across the QuALITY train and report pools. Near-duplicates, shared
+paragraphs across bundles and pretraining exposure are outside those checks.
 
 ## Before a paid run
 

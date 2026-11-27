@@ -23,7 +23,7 @@ def write_json(path: Path, value: object) -> None:
     data = json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(data + "\n", encoding="utf-8")
+    temporary.write_text(data + "\n", encoding="utf-8", newline="\n")
     os.replace(temporary, path)
 
 
@@ -37,8 +37,13 @@ def append_jsonl(path: Path, value: object) -> None:
 
 def read_jsonl(path: Path) -> list[dict]:
     """Read all nonblank JSONL records, reporting a safe line number on malformed input."""
+    return parse_jsonl(path.read_text(encoding="utf-8-sig"))
+
+
+def parse_jsonl(text: str) -> list[dict]:
+    """Decode JSONL text that a caller has already loaded or verified."""
     records = []
-    for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+    for number, line in enumerate(text.split("\n"), 1):
         if line.strip():
             try:
                 records.append(json.loads(line))

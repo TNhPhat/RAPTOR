@@ -4,3 +4,4 @@
 *.toml text eol=lf
 *.yaml text eol=lf
 *.lock text eol=lf
+data/manifest.json text eol=lf

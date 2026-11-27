@@ -317,7 +317,7 @@ def test_complete_runner_resume_and_protocol_guard(tmp_path, monkeypatch, exampl
         }
     )
     manifest = tmp_path / "manifest.json"
-    write_json(manifest, {"examples": [example.model_dump()]})
+    write_json(manifest, {"synthetic": True, "examples": [example.model_dump()]})
     config = Config(
         reader=ProviderConfig(
             base_url="https://gateway.example/api", key_env="TEST_KEY", model="fake"

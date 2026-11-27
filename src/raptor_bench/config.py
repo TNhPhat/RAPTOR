@@ -6,6 +6,9 @@ from urllib.parse import urlsplit
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+LONGBENCH_DATASETS = ("hotpotqa", "2wikimqa")
+FROZEN_DATASETS = ("quality", *LONGBENCH_DATASETS)
+
 
 class Record(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -29,7 +32,7 @@ class Example(Record):
 
     @model_validator(mode="after")
     def validate_task(self):
-        if self.dataset not in {"quality", "musique"}:
+        if self.dataset not in (*FROZEN_DATASETS, "musique"):
             raise ValueError("Unknown dataset")
         if self.dataset == "quality" and (
             len(self.options) != 4 or self.answers[0] not in list("ABCD")

@@ -5,18 +5,19 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
-from .config import Example, Source
+from .config import LONGBENCH_DATASETS, Example, Source
 from .io import digest, read_json, read_jsonl, write_json
 
 
 def load_examples(path: Path, dataset: str) -> list[Example]:
-    """Read QuALITY HTML-stripped JSONL or MuSiQue-Ans official JSONL.
+    """Read official JSONL during manifest preparation."""
+    return examples_from_records(read_jsonl(path), dataset)
 
-    Invalid/missing labels fail before writing outputs. MuSiQue unanswerable records
-    are rejected: select the Ans release, not Full. Gold is retained only for scoring.
-    """
+
+def examples_from_records(records: list[dict], dataset: str) -> list[Example]:
+    """Adapt official data while keeping gold answers separate from source text."""
     examples = []
-    for row in read_jsonl(path):
+    for row in records:
         if dataset == "quality":
             article = row["article"]
             if "<p>" in article or "<br" in article:
@@ -28,7 +29,8 @@ def load_examples(path: Path, dataset: str) -> list[Example]:
                     raise ValueError("Invalid QuALITY gold label")
                 examples.append(
                     Example(
-                        id=f"quality:{row['set_unique_id']}:{index}",
+                        id=question.get("question_unique_id")
+                        or f"quality:{row['set_unique_id']}:{index}",
                         dataset=dataset,
                         group=group,
                         question=question["question"],
@@ -60,8 +62,23 @@ def load_examples(path: Path, dataset: str) -> list[Example]:
                     answers=list(dict.fromkeys([row["answer"], *row.get("answer_aliases", [])])),
                 )
             )
+        elif dataset in LONGBENCH_DATASETS:
+            if row["dataset"] != dataset:
+                raise ValueError(f"Unexpected LongBench configuration for {dataset}")
+            context = row["context"]
+            group = hashlib.sha256(context.encode("utf-8")).hexdigest()
+            examples.append(
+                Example(
+                    id=row["_id"],
+                    dataset=dataset,
+                    group=group,
+                    question=row["input"],
+                    sources=[Source(id=group, text=context)],
+                    answers=row["answers"],
+                )
+            )
         else:
-            raise ValueError("dataset must be quality or musique")
+            raise ValueError(f"Unknown dataset: {dataset}")
     if len({e.id for e in examples}) != len(examples):
         raise ValueError("Duplicate example IDs in dataset")
     by_group = {}

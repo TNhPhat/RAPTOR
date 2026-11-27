@@ -225,7 +225,8 @@ __marimo__/
 # Benchmark local datasets, credentials, generated evidence and caches
 .env.*
 !.env.example
-data/
+data/*
+!data/manifest.json
 runs/
 artifacts/
 .cache/

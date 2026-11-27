@@ -10,7 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import Config, Example
+from .config import FROZEN_DATASETS, Config, Example
+from .frozen import SCHEMA_VERSION, load_cohort
 from .indexing import Node, SBERTEncoder, Tokenizer, build_tree, make_leaves
 from .io import append_jsonl, digest, read_json, read_jsonl, write_json
 from .providers import Budget, BudgetExceeded, Gateway, ProviderFailure
@@ -64,7 +65,14 @@ def _commit(path: Path) -> str | None:
         return None
 
 
-def execute(config: Config, manifest_path: Path, run: Path) -> dict:
+def execute(
+    config: Config,
+    manifest_path: Path,
+    run: Path,
+    *,
+    dataset: str | None = None,
+    cohort: str | None = None,
+) -> dict:
     """Run/resume one frozen manifest; limits and all generation attempts persist.
 
     Requires models extra and local API credentials. Budget exhaustion/fatal API
@@ -78,7 +86,20 @@ def execute(config: Config, manifest_path: Path, run: Path) -> dict:
         if not key or key.endswith("REPLACE_LOCALLY"):
             raise ValueError(f"Set local environment variable {provider.key_env}")
     manifest = read_json(manifest_path)
-    examples = [Example.model_validate(e) for e in manifest["examples"]]
+    selection = None
+    if manifest.get("schema_version") == SCHEMA_VERSION:
+        if dataset is None or cohort is None:
+            raise ValueError("Select --dataset and --cohort for data/manifest.json")
+        examples = load_cohort(manifest_path, manifest, dataset, cohort)
+        selection = {"dataset": dataset, "cohort": cohort}
+    else:
+        if dataset is not None or cohort is not None:
+            raise ValueError("Dataset and cohort require the frozen benchmark manifest")
+        examples = [Example.model_validate(e) for e in manifest["examples"]]
+        if manifest.get("synthetic") is not True and any(
+            e.dataset in FROZEN_DATASETS for e in examples
+        ):
+            raise ValueError("Use data/manifest.json for QuALITY and LongBench")
     if not examples or len({e.id for e in examples}) != len(examples):
         raise ValueError("Manifest empty or duplicate IDs")
     if len({e.dataset for e in examples}) != 1:
@@ -95,6 +116,8 @@ def execute(config: Config, manifest_path: Path, run: Path) -> dict:
             {"id": e.id, "group": e.group, "dataset": e.dataset, "hard": e.hard} for e in examples
         ],
     }
+    if selection is not None:
+        contract["selection"] = selection
     record_path = run / "run_manifest.json"
     if record_path.exists() and read_json(record_path)["contract"] != contract:
         raise ValueError("Run directory belongs to another config/manifest; use a new directory")

@@ -8,8 +8,9 @@ No OpenAI service key is required.
 The benchmark compares **BM25**, **SBERT leaf-only**, and **RAPTOR collapsed-tree**
 with the same reader, source text and context budget, on:
 
-- **QuALITY**: a labeled held-out development subset of an original RAPTOR dataset;
-- **MuSiQue-Ans**: an additional dataset not evaluated in the RAPTOR paper.
+- **QuALITY**: fixed validation and held-out reporting cohorts from an original RAPTOR dataset.
+- **LongBench v1**: the HotpotQA and 2WikiMQA held-out evaluations.
+- **MuSiQue-Ans**: a separate additional evaluation with its own manifests.
 
 This repository has **no measured research results yet**. The no-network demo and
 mock API tests verify software only. Different models/subsets mean scores must
@@ -117,51 +118,53 @@ and are not cached as valid summaries. A changed model/provider requires a new
 output directory; old provider caches and partial runs must not be resumed under
 the new config.
 
-## 3. Obtain official dataset files
+## 3. Load the frozen benchmark
 
-- [QuALITY releases and schema](https://github.com/nyu-mll/quality): use labeled
-  **HTML-stripped train and dev** JSONL files, not the hidden-label test set.
-- [MuSiQue data](https://github.com/StonyBrookNLP/musique#data): download and unpack
-  the official release; use `musique_ans_v1.0_train.jsonl` and
-  `musique_ans_v1.0_dev.jsonl`, not MuSiQue-Full.
+The [committed manifest](data/manifest.json) pins the official archives, file
+SHA-256 hashes, seed 42 and the exact article and question IDs. Get the four
+JSONL payloads from the [private Kaggle bundle v1](https://www.kaggle.com/datasets/phattruongpo344/raptor-lab03-frozen-benchmark/versions/1)
+and place them beside `data/manifest.json`. The benchmark verifies the payload
+bytes and the IDs before loading each cohort.
 
-Place files under `data/raw/`. Downloads are not performed by the benchmark, and
-raw bytes must remain unchanged. Check each dataset's license before redistribution.
-The source SHA-256 is saved in each manifest. Do not commit dataset text.
-
-## 4. Freeze samples
-
-Example QuALITY protocol (substitute actual official paths):
+| Dataset | Cohort | Official split | Articles or context bundles | Questions |
+| --- | --- | --- | ---: | ---: |
+| QuALITY v1.0.1 | validation | train | 18 | 309 |
+| QuALITY v1.0.1 | report | dev | 18 | 337 |
+| LongBench HotpotQA | report | test | 200 | 200 |
+| LongBench 2WikiMQA | report | test | 200 | 200 |
 
 ```powershell
-uv run raptor-bench prepare --dataset quality --input data/raw/quality-train.jsonl --split train --role pilot --size 10 --output data/manifests/quality-pilot.json
-uv run raptor-bench prepare --dataset quality --input data/raw/quality-train.jsonl --split train --role calibration --size 30 --exclude data/manifests/quality-pilot.json --output data/manifests/quality-calibration.json
-uv run raptor-bench prepare --dataset quality --input data/raw/quality-dev.jsonl --split dev --role final --size 100 --exclude data/manifests/quality-pilot.json --exclude data/manifests/quality-calibration.json --output data/manifests/quality-final.json
+uv run raptor-bench verify-data
 ```
 
-Repeat with `--dataset musique` and its official files; use `--per-group 1` if one
-question per context bundle is desired. QuALITY defaults to at most five questions
-per article. Sampling uses seed 42 without labels/difficulty; existing manifests
-are immutable. Supply `--exclude` for all earlier manifests to enforce group/source
-separation. Supplied `--split` must truthfully identify the official input file.
+## 4. Rebuild the bundle
 
-Only sources reach indexing; options reach the reader, but answers, HARD flags,
-MuSiQue support flags and decompositions do not. Gold remains in the manifest for
-the scorer. Exclusion checks cover identical group/source bundles, not all near-
-duplicates or shared individual paragraphs across MuSiQue examples. See the limits
-in [the protocol](docs/protocol.md). Do not tune on final predictions.
+Download both pinned archive URLs from `releases` in the manifest. Rebuild into
+an empty directory, then compare the generated manifest with the committed one.
+The only step that reads upstream article files is the freezer.
+
+```powershell
+uv run raptor-bench freeze-data --quality-archive downloads/QuALITY.v1.0.1.zip --longbench-archive downloads/LongBench-v1.zip --output .tmp/rebuilt/manifest.json
+```
+
+MuSiQue-Ans retains its separate `prepare --dataset musique` workflow with the
+[official release](https://github.com/StonyBrookNLP/musique#data).
+Only source text reaches the index. The reader also gets the question and
+options when available. Gold answers and HARD flags are for scoring.
+See [the protocol](docs/protocol.md) for the split and scoring details.
 
 ## 5. Run and resume
 
-First run pilot/calibration to check parsing, token limits, cost and feasibility.
+Use the QuALITY validation cohort to check parsing, token limits, cost and feasibility.
 Choose a final configuration before looking at final scores, then run each dataset
 in a separate output directory:
 
 ```powershell
-uv run raptor-bench run --config configs/local-pilot.yaml --manifest data/manifests/quality-pilot.json --out runs/quality-pilot
-uv run raptor-bench run --config configs/local-final.yaml --manifest data/manifests/quality-final.json --out runs/quality-final
-uv run raptor-bench run --config configs/local-final.yaml --manifest data/manifests/musique-final.json --out runs/musique-final
-uv run raptor-bench report --run runs/quality-final
+uv run raptor-bench run --config configs/local-pilot.yaml --dataset quality --cohort validation --out runs/quality-validation
+uv run raptor-bench run --config configs/local-final.yaml --dataset quality --cohort report --out runs/quality-report
+uv run raptor-bench run --config configs/local-final.yaml --dataset hotpotqa --cohort report --out runs/hotpotqa-report
+uv run raptor-bench run --config configs/local-final.yaml --dataset 2wikimqa --cohort report --out runs/2wikimqa-report
+uv run raptor-bench report --run runs/quality-report
 ```
 
 Use the same `run` invocation to resume; the manifest/config/source-code fingerprint
@@ -182,7 +185,7 @@ Each run writes a frozen `run_manifest.json`, `budget.json`, response/tree cache
 on completion or explicit `report`, `metrics.json` plus `report.md`.
 
 - QuALITY: strict A-D Accuracy, with HARD subgroup N and score.
-- MuSiQue: answer-token F1 (primary), exact match over aliases (secondary).
+- LongBench and MuSiQue: answer-token F1 (primary), exact match over aliases (secondary).
 - Missing/invalid/failed rows stay in the requested denominator with score zero;
   completed-only scores are labeled diagnostics.
 - RAPTOR-minus-dense delta has a 95% **group-paired bootstrap** interval (10,000
