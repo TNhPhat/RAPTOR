@@ -52,7 +52,11 @@ class Budget:
             "reserved_input_tokens": self.state["reserved_input_tokens"] + input_tokens,
             "reserved_output_tokens": self.state["reserved_output_tokens"] + output_tokens,
         }
-        caps = (self.limits.max_calls, self.limits.max_input_tokens, self.limits.max_output_tokens)
+        caps = (
+            self.limits.max_calls,
+            self.limits.max_input_tokens,
+            self.limits.max_output_tokens,
+        )
         if any(value > cap for value, cap in zip(proposed.values(), caps, strict=True)):
             raise BudgetExceeded("Run allowance exhausted or disabled (zero limits)")
         write_json(self.path, proposed)
@@ -76,18 +80,23 @@ class Gateway:
         events: Path,
         transport: httpx.BaseTransport | None = None,
         sleeper=time.sleep,
+        *,
+        config_sha256: str | None = None,
     ):
         key = os.environ.get(config.key_env)
         if not key or key.endswith("REPLACE_LOCALLY"):
             raise ValueError(f"Set local environment variable {config.key_env}")
         self.config, self.cache, self.budget = config, cache, budget
         self.tokenizer, self.events, self.sleeper = tokenizer, events, sleeper
+        self.event_provenance = {"config_sha256": config_sha256} if config_sha256 else {}
         self.client = OpenAI(
             api_key=key,
             base_url=config.base_url,
             max_retries=0,
             http_client=httpx.Client(
-                transport=transport, follow_redirects=False, timeout=config.timeout_seconds
+                transport=transport,
+                follow_redirects=False,
+                timeout=config.timeout_seconds,
             ),
         )
 
@@ -121,7 +130,11 @@ class Gateway:
         }
         if self.config.temperature is not None:
             payload["temperature"] = self.config.temperature
-        identity = {"provider": self.config.model_dump(), "payload": payload, "purpose": purpose}
+        identity = {
+            "provider": self.config.model_dump(),
+            "payload": payload,
+            "purpose": purpose,
+        }
         cache_path = self.cache / f"{digest(identity)}.json"
         if cache_path.exists():
             return {**read_json(cache_path), "cache_hit": True}
@@ -143,6 +156,7 @@ class Gateway:
             else:
                 usage = response.usage.model_dump() if response.usage else None
                 event = {
+                    **self.event_provenance,
                     "purpose": purpose,
                     "timestamp_utc": datetime.now(UTC).isoformat(),
                     "http_status": 200,
@@ -168,7 +182,13 @@ class Gateway:
                 write_json(cache_path, result)
                 return {**result, "cache_hit": False}
             append_jsonl(
-                self.events, {"purpose": purpose, "http_status": status, "attempt": attempt + 1}
+                self.events,
+                {
+                    **self.event_provenance,
+                    "purpose": purpose,
+                    "http_status": status,
+                    "attempt": attempt + 1,
+                },
             )
             failure = ProviderFailure(status)
             if failure.fatal or attempt == 2:
