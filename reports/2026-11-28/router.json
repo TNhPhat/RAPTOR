@@ -1,0 +1,17 @@
+{
+  "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+  "feature": "C.generated_mean_log_probability",
+  "objective": "maximize paired validation accuracy; prefer fewer D routes on a tie",
+  "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+  "rule": "choose D if C score < threshold, else C",
+  "threshold": -0.0201635230332613,
+  "validation_correct": {
+    "C": 483,
+    "D": 495,
+    "E": 503
+  },
+  "validation_pairs_sha256": "2718be69f3dace46dbe1d6bba287644b6da3d98a0f9d7c9c1796387c3287114e",
+  "validation_routed_to_d": 390,
+  "validation_rows": 927,
+  "version": 1
+}

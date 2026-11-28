@@ -5,3 +5,4 @@
 *.yaml text eol=lf
 *.lock text eol=lf
 data/manifest.json text eol=lf
+reports/**/router.json text eol=lf

@@ -1,0 +1,53 @@
+{
+  "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+  "datasets": {
+    "2wikimqa": {
+      "batches": [
+        {
+          "batch": 1,
+          "dtype": "float32",
+          "empty_generated_outputs": 0,
+          "gpu": "Tesla T4",
+          "input_sha256": "01a865a8dccb9e86f18c1941b8aacd65c8f1d855a31507fde59c59453ca0eadd",
+          "kaggle_job": "phattruongpo344/raptor-longbench-2wikimqa-b1",
+          "kaggle_version": 1,
+          "max_context_tokens": 400,
+          "max_reader_input_tokens": 428,
+          "predictions_sha256": "141e73cec55ddf0adbd8589090620c52db0816354f0bc5e4a55de62b5dab0ff6",
+          "questions": 50,
+          "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+          "rows": 150
+        }
+      ],
+      "expected_questions": 200,
+      "verified_questions": 50,
+      "whole_cohort_f1_available": false
+    },
+    "hotpotqa": {
+      "batches": [
+        {
+          "batch": 1,
+          "dtype": "float32",
+          "empty_generated_outputs": 0,
+          "gpu": "Tesla T4",
+          "input_sha256": "9be4a9db54a7edf6c9432463b9690d8a06c7b923d7f1d798c5785bc431d738b9",
+          "kaggle_job": "phattruongpo344/raptor-longbench-hotpotqa-b1",
+          "kaggle_version": 1,
+          "max_context_tokens": 400,
+          "max_reader_input_tokens": 435,
+          "predictions_sha256": "c1af53e926810fb9c661045d6ca57c29c77d8da5b593205e55e8f2aebe261254",
+          "questions": 50,
+          "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+          "rows": 150
+        }
+      ],
+      "expected_questions": 200,
+      "verified_questions": 50,
+      "whole_cohort_f1_available": false
+    }
+  },
+  "manifest_sha256": "07da816114cc8ebc07f90879f9b64b0640419e4a4556ec0a53791880e8c57c13",
+  "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+  "router_sha256": "a784ea7c25becaef870bbfbbe0850938bb9cba8f1463265ef0824e4b8039dff6",
+  "tree_seed": 42
+}

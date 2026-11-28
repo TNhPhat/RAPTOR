@@ -1,9 +1,8 @@
 # RAPTOR - Lab 03, section 3.3 item 4
 
-A controlled **adapted reproduction and additional evaluation**, using the user's
-direct Featherless API through the OpenAI SDK. The reader and summarizer both use
-`zai-org/GLM-5.3-Flash`.
-No OpenAI service key is required.
+A controlled **adapted reproduction and additional evaluation**. The frozen benchmark
+uses GLM-5.3-Flash through Featherless for tree summaries and UnifiedQA v2 T5-3B
+FP32 on Kaggle for answers. The local Featherless preset supports GLM for both roles.
 
 The benchmark compares **BM25**, **SBERT leaf-only**, and **RAPTOR collapsed-tree**
 with the same reader, source text and context budget, on:
@@ -12,9 +11,9 @@ with the same reader, source text and context budget, on:
 - **LongBench v1**: the HotpotQA and 2WikiMQA held-out evaluations.
 - **MuSiQue-Ans**: a separate additional evaluation with its own manifests.
 
-This repository has **no measured research results yet**. The no-network demo and
-mock API tests verify software only. Different models/subsets mean scores must
-not be claimed as exact reproductions of the paper's GPT/UnifiedQA results.
+The benchmark report includes complete QuALITY held-out accuracy for seeds 42–44,
+the router and oracle comparison, and the verified LongBench batch coverage.
+[Benchmark results](reports/2026-11-28/README.md)
 
 ## 1. Install
 
@@ -179,6 +178,9 @@ of silently truncating. Tree construction is sequential and can dominate API cos
 only the reader-call count is insufficient to budget the run.
 
 ## 6. Results and evidence
+
+The published UnifiedQA FP32 benchmark includes per-seed results, paired analysis,
+and frozen run hashes. [Benchmark report](reports/2026-11-28/README.md)
 
 Each run writes a frozen `run_manifest.json`, `budget.json`, response/tree caches,
 `api_events.jsonl`, `tree_stats.jsonl`, `retrieval.jsonl`, `predictions.jsonl`, and,

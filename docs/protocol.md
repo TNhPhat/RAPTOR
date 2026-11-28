@@ -1,9 +1,12 @@
 # Frozen evaluation protocol - Lab 03 section 3.3 item 4
 
-Status: end-to-end synthetic smoke passed with real SBERT and live Featherless
-GLM; see `smoke-full-pipeline-2026-11-26.md`. Real dataset evaluation still requires
-a deliberate allowance, an authenticated pilot and sufficient resources for the
-larger workload; no research scores have been measured.
+The `v-frozen` experiment uses GLM-5.3-Flash for tree summaries, UnifiedQA v2 T5-3B
+FP32 for answers, and a 400-token retrieval context budget. Its report records
+QuALITY results, the router threshold, and LongBench coverage.
+[Frozen benchmark report and protocol](../reports/2026-11-28/README.md)
+
+The following sections record the earlier GLM reader protocol and the shared data
+preparation rules.
 
 ## Requirement mapping
 
