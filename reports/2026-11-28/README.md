@@ -24,10 +24,12 @@ HotpotQA và 2WikiMQA dùng đủ 200 câu test theo manifest, seed 42 và reade
 
 | Bộ dữ liệu | Câu đã xác minh | C · F1 | D · F1 | E · F1 | Oracle · F1 |
 |---|---:|---:|---:|---:|---:|
-| HotpotQA | 150/200 | — | — | — | — |
+| HotpotQA | 200/200 | 39.12 | 39.50 | 38.50 | 45.44 |
 | 2WikiMQA | 200/200 | 43.27 | 38.63 | 41.34 | 47.84 |
 
-F1 tính trên toàn bộ 200 câu của từng bộ và hiển thị trên thang 0–100. Dấu — là chưa đủ dự đoán đã xác minh.
+F1 tính trên toàn bộ 200 câu của từng bộ và hiển thị trên thang 0–100.
+
+Trên HotpotQA, D − C là +0.38 điểm F1 và E − C là -0.62 điểm F1. E chọn D ở 146/200 câu với ngưỡng chuyển từ QuALITY validation. [Tổng hợp HotpotQA](longbench/hotpotqa_router_results.json) · [Điểm HotpotQA theo câu](longbench/hotpotqa_paired_router_scores.jsonl)
 
 Trên 2WikiMQA, D − C là -4.65 điểm F1 và E − C là -1.93 điểm F1. E chọn D ở 133/200 câu với ngưỡng chuyển từ QuALITY validation. [Tổng hợp 2WikiMQA](longbench/2wikimqa_router_results.json) · [Điểm 2WikiMQA theo câu](longbench/2wikimqa_paired_router_scores.jsonl)
 
