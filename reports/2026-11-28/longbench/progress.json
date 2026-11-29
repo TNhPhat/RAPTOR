@@ -15,13 +15,62 @@
           "max_reader_input_tokens": 428,
           "predictions_sha256": "141e73cec55ddf0adbd8589090620c52db0816354f0bc5e4a55de62b5dab0ff6",
           "questions": 50,
+          "reader_device": "cuda:0",
+          "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+          "rows": 150
+        },
+        {
+          "batch": 2,
+          "dtype": "float32",
+          "empty_generated_outputs": 0,
+          "gpu": "Tesla T4",
+          "input_sha256": "25b9dd3ae775944b97abb08635037cb76562ff9917da7de1f144a942dbd7696a",
+          "kaggle_job": "phattruongpo344/raptor-longbench-2wikimqa-eval-b2",
+          "kaggle_version": 1,
+          "max_context_tokens": 400,
+          "max_reader_input_tokens": 431,
+          "predictions_sha256": "67ec3d8c04337e98ef5bf7d51a494c60dd3e62a5aab8be8c9047049cf26b3998",
+          "questions": 50,
+          "reader_device": "cuda:0",
+          "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+          "rows": 150
+        },
+        {
+          "batch": 3,
+          "dtype": "float32",
+          "empty_generated_outputs": 0,
+          "gpu": null,
+          "input_sha256": "fb3aa9803cbfcfab35c5c2387529a0525dbbff2cc81b578c89ccfeebd0a41ec0",
+          "kaggle_job": "phattruongpo344/raptor-longbench-2wikimqa-eval-b3",
+          "kaggle_version": 1,
+          "max_context_tokens": 400,
+          "max_reader_input_tokens": 428,
+          "predictions_sha256": "ce91fc4ad3d0629746e35e87fd1418499ef054ba61a1c5c5f23cd2ba049ee4c9",
+          "questions": 50,
+          "reader_device": "cpu",
+          "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+          "rows": 150
+        },
+        {
+          "batch": 4,
+          "dtype": "float32",
+          "empty_generated_outputs": 0,
+          "gpu": "Tesla T4",
+          "input_sha256": "f6401ca227e35155d31cb17cc59a45561e1871325270f62e36145274f05e06ae",
+          "kaggle_job": "phattruongpo344/raptor-longbench-2wikimqa-eval-b4",
+          "kaggle_version": 1,
+          "max_context_tokens": 400,
+          "max_reader_input_tokens": 425,
+          "predictions_sha256": "132e080d622f0e9b8859676cefdc7d4830050ee47370aa3f34e22585b6fb1de7",
+          "questions": 50,
+          "reader_device": "cuda:0",
           "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
           "rows": 150
         }
       ],
       "expected_questions": 200,
-      "verified_questions": 50,
-      "whole_cohort_f1_available": false
+      "verified_questions": 200,
+      "whole_cohort_f1_available": true
     },
     "hotpotqa": {
       "batches": [
@@ -37,12 +86,45 @@
           "max_reader_input_tokens": 435,
           "predictions_sha256": "c1af53e926810fb9c661045d6ca57c29c77d8da5b593205e55e8f2aebe261254",
           "questions": 50,
+          "reader_device": "cuda:0",
+          "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+          "rows": 150
+        },
+        {
+          "batch": 2,
+          "dtype": "float32",
+          "empty_generated_outputs": 0,
+          "gpu": "Tesla T4",
+          "input_sha256": "bf74468de05e30c487254ae4602d862a01dda63424696f8663332a46753fa58e",
+          "kaggle_job": "phattruongpo344/raptor-longbench-hotpotqa-eval-b2",
+          "kaggle_version": 1,
+          "max_context_tokens": 400,
+          "max_reader_input_tokens": 439,
+          "predictions_sha256": "6843ad2617e16e52ae6ca2227bdfb0825da0cd7188d11ab8ebfec126cf98ad24",
+          "questions": 50,
+          "reader_device": "cuda:0",
+          "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+          "rows": 150
+        },
+        {
+          "batch": 3,
+          "dtype": "float32",
+          "empty_generated_outputs": 0,
+          "gpu": "Tesla T4",
+          "input_sha256": "bb5b046433a55b4bd1381319844f8a35047d30e16f2632d3b9f383416b38cf10",
+          "kaggle_job": "phattruongpo344/raptor-longbench-hotpotqa-eval-b3",
+          "kaggle_version": 1,
+          "max_context_tokens": 399,
+          "max_reader_input_tokens": 432,
+          "predictions_sha256": "f0d89b463555a9c7d5ee29fd052de5e9275a1cb8cad51ca9d98b02429d1cc4ed",
+          "questions": 50,
+          "reader_device": "cuda:0",
           "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
           "rows": 150
         }
       ],
       "expected_questions": 200,
-      "verified_questions": 50,
+      "verified_questions": 150,
       "whole_cohort_f1_available": false
     }
   },

@@ -1,0 +1,49 @@
+{
+  "cohort": "report",
+  "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+  "dataset": "2wikimqa",
+  "manifest_sha256": "07da816114cc8ebc07f90879f9b64b0640419e4a4556ec0a53791880e8c57c13",
+  "metric": "LongBench answer token F1",
+  "results": {
+    "overall": {
+      "E_D_routes": 133,
+      "metrics": {
+        "C": {
+          "by_seed": {
+            "42": 0.432718253968254
+          },
+          "mean": 0.432718253968254,
+          "seed_sd": null
+        },
+        "D": {
+          "by_seed": {
+            "42": 0.38626190476190475
+          },
+          "mean": 0.38626190476190475,
+          "seed_sd": null
+        },
+        "E": {
+          "by_seed": {
+            "42": 0.41344444444444445
+          },
+          "mean": 0.41344444444444445,
+          "seed_sd": null
+        },
+        "oracle": {
+          "by_seed": {
+            "42": 0.4784285714285714
+          },
+          "mean": 0.4784285714285714,
+          "seed_sd": null
+        }
+      },
+      "oracle_D_routes": 14,
+      "questions_per_seed": 200
+    }
+  },
+  "router_sha256": "a784ea7c25becaef870bbfbbe0850938bb9cba8f1463265ef0824e4b8039dff6",
+  "seeds": [
+    42
+  ],
+  "threshold": -0.0201635230332613
+}
