@@ -42,7 +42,9 @@ def main() -> None:
         HF_HUB_OFFLINE="1",
         TRANSFORMERS_OFFLINE="1",
         TOKENIZERS_PARALLELISM="false",
-        NUMBA_DISABLE_JIT="1",
+        # Large NarrativeQA stories use UMAP's NN-descent path, which requires
+        # Numba intrinsics unavailable when JIT is disabled.
+        NUMBA_DISABLE_JIT="0" if args.dataset == "narrativeqa" else "1",
         OPENBLAS_NUM_THREADS="1",
         OMP_NUM_THREADS="1",
         MKL_NUM_THREADS="1",
