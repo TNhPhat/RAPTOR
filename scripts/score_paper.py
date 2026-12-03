@@ -11,6 +11,8 @@ from collections import defaultdict
 from pathlib import Path
 from types import ModuleType
 
+import yaml
+
 
 def digest(blob: bytes) -> str:
     return hashlib.sha256(blob).hexdigest()
@@ -157,6 +159,23 @@ def main() -> None:
     entry = manifest["datasets"][args.dataset]
     selection = entry["selection"][args.role]
     rows = predictions(args.predictions, selection, args.dataset, args.role)
+    reader = yaml.safe_load((repo / "config/final.yaml").read_bytes())["reader"]
+    diagnostics = {
+        condition: {
+            "empty_answers": sum(
+                not pair[condition]["generated_text"].strip() for pair in rows.values()
+            ),
+            "output_cap_reached": sum(
+                pair[condition]["output_tokens"] >= reader["max_new_tokens"] + 1
+                for pair in rows.values()
+            ),
+            "max_input_tokens": max(pair[condition]["input_tokens"] for pair in rows.values()),
+            "reader_seconds_total": sum(
+                pair[condition]["reader_seconds"] for pair in rows.values()
+            ),
+        }
+        for condition in "CD"
+    }
     scores = {}
     provenance = {
         "dataset": args.dataset,
@@ -173,7 +192,11 @@ def main() -> None:
                 qid: {"answer": pair[condition]["generated_text"], "evidence": []}
                 for qid, pair in rows.items()
             }
-            scores[condition] = evaluator.evaluate(gold, predicted)
+            official = evaluator.evaluate(gold, predicted)
+            scores[condition] = {
+                key: official[key]
+                for key in ("Answer F1", "Answer F1 by type", "Missing predictions")
+            }
     else:
         os.environ["NLTK_DATA"] = str(repo / ".cache/nltk_data")
         import nltk
@@ -211,6 +234,8 @@ def main() -> None:
         **provenance,
         "documents": len(selection["articles"]),
         "questions": len(rows),
+        "reader_diagnostics": diagnostics,
+        "evidence_scored": False,
         "scores": scores,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
