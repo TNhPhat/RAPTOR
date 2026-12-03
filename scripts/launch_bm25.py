@@ -3,12 +3,13 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import time
 from pathlib import Path
 
-OWNER = "phattruongpo344"
+OWNER = os.environ.get("RAPTOR_KAGGLE_OWNER", "phattruongpo344")
 TASKS = ("hotpotqa", "2wikimqa")
 BATCHES = range(1, 5)
 
@@ -112,8 +113,11 @@ def submit(repo, root, task, batch):
     skipped = validate_rows(prior_rows, export, ids, input_sha)
     if len(skipped) == len(ids):
         return None
-    publication = read(old / "publication.json")
-    if publication["input_sha256"] != input_sha:
+    mirror = job / "publication.json"
+    publication = read(mirror if mirror.exists() else old / "publication.json")
+    if publication["input_sha256"] != input_sha or not publication["dataset"].startswith(
+        OWNER + "/"
+    ):
         raise ValueError("Published dataset does not match local export")
     kernel = job / "kernel"
     kernel.mkdir(parents=True, exist_ok=True)
@@ -220,9 +224,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--tasks", nargs="+", choices=TASKS, default=TASKS)
+    parser.add_argument("--batches", nargs="+", type=int, default=list(BATCHES))
     args = parser.parse_args()
+    if any(batch not in BATCHES for batch in args.batches):
+        parser.error("batches must be in 1..4")
     repo, root = args.repo.resolve(), args.out.resolve()
-    jobs = [(task, batch) for batch in BATCHES for task in TASKS]
+    jobs = [(task, batch) for batch in args.batches for task in args.tasks]
     root.mkdir(parents=True, exist_ok=True)
     for _ in range(1440):
         complete = set()
