@@ -256,7 +256,7 @@ def main():
                 if not collect(repo, root, task, batch):
                     active += 1
         if len(complete) == len(jobs):
-            print("All 400 BM25 questions complete", flush=True)
+            print(f"Completed {len(jobs)} selected BM25 batches", flush=True)
             return
         for task, batch in jobs:
             if active >= 2:
