@@ -3,13 +3,14 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import time
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-OWNER = "phattruongpo344"
+OWNER = os.environ.get("RAPTOR_KAGGLE_OWNER", "phattruongpo344")
 
 
 def sha(path):
@@ -36,7 +37,12 @@ def kaggle(args, cwd=None, tolerate=False):
         errors="replace",
         timeout=1200,
     )
-    detail = (result.stdout + result.stderr).strip()
+    if result.returncode == 0 and "--format" in args and "json" in args:
+        stdout = result.stdout.strip()
+        start = stdout.find("{")
+        detail = stdout[start:] if start >= 0 else stdout
+    else:
+        detail = (result.stdout + result.stderr).strip()
     if result.returncode and not tolerate:
         raise RuntimeError(f"Kaggle {' '.join(args[:2])}: {detail[-1000:]}")
     return result.returncode, detail
