@@ -7,7 +7,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 LONGBENCH_DATASETS = ("hotpotqa", "2wikimqa")
-FROZEN_DATASETS = ("quality", *LONGBENCH_DATASETS)
+FROZEN_DATASETS = ("quality", "qasper", "narrativeqa", *LONGBENCH_DATASETS)
 
 
 class Record(BaseModel):

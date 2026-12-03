@@ -6,10 +6,19 @@ requires-python = ">=3.12,<3.14"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-RAPTOR"]
 dependencies = [
-  "numpy>=1.26,<3", "scikit-learn>=1.5,<2", "openai>=1.60,<3",
-  "httpx>=0.27,<1", "pydantic>=2.10,<3", "pyyaml>=6,<7",
-  "python-dotenv>=1,<2", "tiktoken>=0.8,<1", "rank-bm25>=0.2.2,<0.3",
+  "numpy>=1.26,<3",
+  "scikit-learn>=1.5,<2",
+  "openai>=1.60,<3",
+  "httpx>=0.27,<1",
+  "pydantic>=2.10,<3",
+  "pyyaml>=6,<7",
+  "python-dotenv>=1,<2",
+  "tiktoken>=0.8,<1",
+  "rank-bm25>=0.2.2,<0.3",
   "umap-learn>=0.5.7,<0.6",
+  "nltk>=3.9,<4",
+  "py-rouge==1.1",
+  "setuptools>=70,<81",
 ]
 
 [project.optional-dependencies]
