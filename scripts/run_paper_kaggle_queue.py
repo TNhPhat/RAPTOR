@@ -31,6 +31,13 @@ def account_environment(path: Path, owner: str) -> dict[str, str]:
     return env
 
 
+def scheduled_batches(start: int, last: int, stride: int) -> range:
+    """Return one account's disjoint batch sequence within the frozen cohort."""
+    if start < 1 or last < start or stride < 1:
+        raise ValueError("Invalid scheduled batch range or stride")
+    return range(start, last + 1, stride)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, required=True)
@@ -42,9 +49,10 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, required=True)
     parser.add_argument("--start-batch", type=int, default=1)
     parser.add_argument("--stop-batch", type=int)
+    parser.add_argument("--stride", type=int, default=1)
     args = parser.parse_args()
-    if min(args.batch_size, args.start_batch) < 1:
-        parser.error("batch-size and start-batch must be positive")
+    if min(args.batch_size, args.start_batch, args.stride) < 1:
+        parser.error("batch-size, start-batch, and stride must be positive")
     repo, runs = args.repo.resolve(), args.runs.resolve()
     frozen = json.loads((repo / "data/paper_benchmarks_manifest.json").read_text(encoding="utf-8"))
     selection = frozen["datasets"][args.dataset]["selection"][args.role]["articles"]
@@ -53,7 +61,7 @@ def main() -> None:
     if not 1 <= args.start_batch <= last <= total:
         parser.error(f"batch range must be within 1..{total}")
     env = account_environment(args.account_file.resolve(), args.owner)
-    for number in range(args.start_batch, last + 1):
+    for number in scheduled_batches(args.start_batch, last, args.stride):
         job = runs / f"batch-{number}"
         export_path = job / "local/kaggle-input/test_export.json"
         while not export_path.exists():
