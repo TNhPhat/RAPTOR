@@ -1,0 +1,103 @@
+{
+  "codebook": {
+    "added_summary": "Summary bổ sung căn cứ",
+    "ambiguous": "Câu hỏi hoặc lựa chọn mơ hồ",
+    "mapping_sensitive": "Kết quả phụ thuộc ánh xạ đáp án",
+    "missing_evidence": "Thiếu bằng chứng",
+    "partial_evidence": "Bằng chứng một phần",
+    "shared_evidence": "C và D đều có căn cứ",
+    "supported_misread": "Reader đọc sai dù có căn cứ",
+    "unsupported_gain": "D đúng, chưa thấy căn cứ quyết định"
+  },
+  "counts": {
+    "C_wrong_D_right": {
+      "added_summary": 5,
+      "mapping_sensitive": 2,
+      "shared_evidence": 6,
+      "unsupported_gain": 7
+    },
+    "D_failure": {
+      "ambiguous": 3,
+      "missing_evidence": 7,
+      "partial_evidence": 23,
+      "supported_misread": 7
+    }
+  },
+  "human_reviewed": false,
+  "reviewer": "Codex",
+  "seed_and_hard_counts": [
+    {
+      "group": "C_wrong_D_right",
+      "hard": false,
+      "n": 2,
+      "seed": 42
+    },
+    {
+      "group": "C_wrong_D_right",
+      "hard": true,
+      "n": 5,
+      "seed": 42
+    },
+    {
+      "group": "C_wrong_D_right",
+      "hard": false,
+      "n": 3,
+      "seed": 43
+    },
+    {
+      "group": "C_wrong_D_right",
+      "hard": true,
+      "n": 4,
+      "seed": 43
+    },
+    {
+      "group": "C_wrong_D_right",
+      "hard": false,
+      "n": 2,
+      "seed": 44
+    },
+    {
+      "group": "C_wrong_D_right",
+      "hard": true,
+      "n": 4,
+      "seed": 44
+    },
+    {
+      "group": "D_failure",
+      "hard": false,
+      "n": 6,
+      "seed": 42
+    },
+    {
+      "group": "D_failure",
+      "hard": true,
+      "n": 8,
+      "seed": 42
+    },
+    {
+      "group": "D_failure",
+      "hard": false,
+      "n": 6,
+      "seed": 43
+    },
+    {
+      "group": "D_failure",
+      "hard": true,
+      "n": 7,
+      "seed": 43
+    },
+    {
+      "group": "D_failure",
+      "hard": false,
+      "n": 5,
+      "seed": 44
+    },
+    {
+      "group": "D_failure",
+      "hard": true,
+      "n": 8,
+      "seed": 44
+    }
+  ],
+  "unique_questions": 60
+}
