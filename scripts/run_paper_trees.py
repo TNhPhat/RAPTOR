@@ -7,12 +7,27 @@ import math
 import os
 import subprocess
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 
 def sha(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def record_batch_event(path: Path, batch: int, attempt: int, status: str, code: int) -> None:
+    """Append a credential-free outcome for one resumable tree batch."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    event = {
+        "timestamp_utc": datetime.now(UTC).isoformat(),
+        "batch": batch,
+        "attempt": attempt,
+        "status": status,
+        "exit_code": code,
+    }
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(event) + "\n")
 
 
 def main() -> None:
@@ -55,6 +70,8 @@ def main() -> None:
         RAPTOR_CLUSTER_WORKERS="1",
         PYTHONUTF8="1",
     )
+    event_path = out / "tree-batch-events.jsonl"
+    deferred = {}
     for number in range(args.start_batch, last + 1):
         expected = [
             item["article_id"]
@@ -75,6 +92,7 @@ def main() -> None:
                 f"{args.dataset}/{args.role} batch {number}/{total}: verified export reused",
                 flush=True,
             )
+            (batch_dir / "tree-unresolved.json").unlink(missing_ok=True)
             continue
         command = [
             sys.executable,
@@ -102,11 +120,43 @@ def main() -> None:
             if value is not None:
                 command.extend([flag, str(value)])
         print(f"{args.dataset}/{args.role} batch {number}/{total}: building", flush=True)
-        subprocess.run(command, cwd=repo, env=env, check=True)
+        result = subprocess.run(command, cwd=repo, env=env, check=False)
+        if result.returncode:
+            record_batch_event(event_path, number, 1, "deferred", result.returncode)
+            deferred[number] = (command, expected, export_path)
+            print(
+                f"{args.dataset}/{args.role} batch {number}/{total}: "
+                "failed; deferred until final pass",
+                flush=True,
+            )
+            continue
         export = json.loads(export_path.read_text(encoding="utf-8"))
         if [item["id"] for item in export["documents"]] != expected:
             raise ValueError(f"Built batch differs from manifest: {batch_dir}")
+        record_batch_event(event_path, number, 1, "complete", 0)
         print(f"{args.dataset}/{args.role} batch {number}/{total}: complete", flush=True)
+    unresolved = []
+    for number, (command, expected, export_path) in deferred.items():
+        print(f"{args.dataset}/{args.role} batch {number}/{total}: retrying", flush=True)
+        result = subprocess.run(command, cwd=repo, env=env, check=False)
+        if result.returncode:
+            record_batch_event(event_path, number, 2, "unresolved", result.returncode)
+            marker = out / f"batch-{number}" / "tree-unresolved.json"
+            marker.write_text(
+                json.dumps({"batch": number, "exit_code": result.returncode}) + "\n",
+                encoding="utf-8",
+            )
+            unresolved.append(number)
+            continue
+        export = json.loads(export_path.read_text(encoding="utf-8"))
+        if [item["id"] for item in export["documents"]] != expected:
+            raise ValueError(f"Built batch differs from manifest: {export_path.parent}")
+        record_batch_event(event_path, number, 2, "recovered", 0)
+        marker = out / f"batch-{number}" / "tree-unresolved.json"
+        marker.unlink(missing_ok=True)
+        print(f"{args.dataset}/{args.role} batch {number}/{total}: recovered", flush=True)
+    if unresolved:
+        raise RuntimeError(f"Tree batches still unresolved after final pass: {unresolved}")
 
 
 if __name__ == "__main__":
