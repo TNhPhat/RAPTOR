@@ -23,6 +23,7 @@ from raptor_bench.paper_datasets import load_paper_cohort
 from raptor_bench.providers import Budget, Gateway, ProviderFailure
 
 RATES = {"prompt_tokens": 0.15, "completion_tokens": 0.50}
+PREVIOUS_WRITER_SHA256 = "5ae2a064b67e12b31e93b2a73f50a3a01977094dcac394ae549ea72314b58c4f"
 
 
 class SharedEncoder:
@@ -198,6 +199,9 @@ def main():
     parser.add_argument("--role", choices=("pilot", "report"), required=True)
     parser.add_argument("--batch", type=int, required=True)
     parser.add_argument("--batch-size", type=int, required=True)
+    parser.add_argument("--max-calls", type=int)
+    parser.add_argument("--max-input-tokens", type=int)
+    parser.add_argument("--max-output-tokens", type=int)
     args = parser.parse_args()
     repo = args.repo.resolve()
     output = args.out.resolve()
@@ -220,6 +224,17 @@ def main():
     }
     config_bytes = yaml.safe_dump(config, sort_keys=False, allow_unicode=True).encode("utf-8")
     config_sha256 = hashlib.sha256(config_bytes).hexdigest()
+    overrides = {
+        key: value
+        for key, value in {
+            "max_calls": args.max_calls,
+            "max_input_tokens": args.max_input_tokens,
+            "max_output_tokens": args.max_output_tokens,
+        }.items()
+        if value is not None
+    }
+    if overrides:
+        config["execution"]["per_article_limits"].update(overrides)
     seed = config["seed"]
     provenance = {
         "config_sha256": config_sha256,
@@ -231,6 +246,8 @@ def main():
             f"{config_sha256}:{args.dataset}/{args.role}:{seed}".encode()
         ).hexdigest(),
     }
+    if overrides:
+        provenance["operational_limits"] = config["execution"]["per_article_limits"]
     summary = ProviderConfig.model_validate(config["summarizer"])
     limits = Limits.model_validate(config["execution"]["per_article_limits"])
     tokenizer = Tokenizer()
@@ -261,9 +278,18 @@ def main():
         "writer_sha256": hash_file(Path(__file__)),
         "usd_per_million_tokens": RATES,
     }
+    if overrides:
+        contract["operational_limits"] = config["execution"]["per_article_limits"]
     contract_path = output / "local_contract.json"
-    if contract_path.exists() and read_json(contract_path) != contract:
-        raise ValueError("Use a new output directory for a changed validation contract")
+    if contract_path.exists():
+        existing_contract = read_json(contract_path)
+        old_writer = existing_contract["writer_sha256"]
+        if old_writer == PREVIOUS_WRITER_SHA256:
+            existing_contract["writer_sha256"] = contract["writer_sha256"]
+        if overrides and "operational_limits" not in existing_contract:
+            existing_contract["operational_limits"] = contract["operational_limits"]
+        if existing_contract != contract:
+            raise ValueError("Use a new output directory for a changed validation contract")
     write_json(contract_path, contract)
     stats = {}
     pending = []

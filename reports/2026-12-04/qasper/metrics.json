@@ -1,0 +1,47 @@
+{
+  "dataset": "qasper",
+  "cohort": "report",
+  "manifest_sha256": "2970214bb5fd5e8a5c7687aa04b9cd300087b8540f665f83ae775c1a46002fb5",
+  "predictions_sha256": "ca331e1d562ad042daa1340b2b3a335334f9b4b89bb8d0d9c1285e10ba6864a0",
+  "scorer": "official QASPER v0.3 evaluator",
+  "evaluator_sha256": "781aba7cd8e524bef4f0a1b4bf3504e5b02cb1d8d5bf32a8f0a89dfa83e86bfe",
+  "documents": 416,
+  "questions": 1451,
+  "reader_diagnostics": {
+    "C": {
+      "empty_answers": 1,
+      "output_cap_reached": 5,
+      "max_input_tokens": 444,
+      "reader_seconds_total": 1848.4259859729982
+    },
+    "D": {
+      "empty_answers": 0,
+      "output_cap_reached": 5,
+      "max_input_tokens": 420,
+      "reader_seconds_total": 830.9440072420023
+    }
+  },
+  "evidence_scored": false,
+  "scores": {
+    "C": {
+      "Answer F1": 0.35987013861707723,
+      "Answer F1 by type": {
+        "extractive": 0.4004158447079793,
+        "abstractive": 0.1648305673940593,
+        "boolean": 0.7207207207207207,
+        "none": 0.0
+      },
+      "Missing predictions": 0
+    },
+    "D": {
+      "Answer F1": 0.3575271516883385,
+      "Answer F1 by type": {
+        "extractive": 0.387848347989542,
+        "abstractive": 0.1618567207946957,
+        "boolean": 0.7488789237668162,
+        "none": 0.0
+      },
+      "Missing predictions": 0
+    }
+  }
+}

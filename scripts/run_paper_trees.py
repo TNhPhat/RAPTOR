@@ -25,6 +25,9 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--start-batch", type=int, default=1)
     parser.add_argument("--stop-batch", type=int)
+    parser.add_argument("--max-calls", type=int)
+    parser.add_argument("--max-input-tokens", type=int)
+    parser.add_argument("--max-output-tokens", type=int)
     args = parser.parse_args()
     if min(args.batch_size, args.workers, args.start_batch) < 1:
         parser.error("batch-size, workers, and start-batch must be positive")
@@ -91,6 +94,13 @@ def main() -> None:
             "--workers",
             str(args.workers),
         ]
+        for flag, value in (
+            ("--max-calls", args.max_calls),
+            ("--max-input-tokens", args.max_input_tokens),
+            ("--max-output-tokens", args.max_output_tokens),
+        ):
+            if value is not None:
+                command.extend([flag, str(value)])
         print(f"{args.dataset}/{args.role} batch {number}/{total}: building", flush=True)
         subprocess.run(command, cwd=repo, env=env, check=True)
         export = json.loads(export_path.read_text(encoding="utf-8"))
