@@ -298,7 +298,9 @@ def main():
     repo, job = args.repo.resolve(), args.job.resolve()
     export, questions, files = expected(job)
     info = publication(repo, job, export, files)
-    for _ in range(120):
+    # A submitted Kaggle kernel can remain queued longer than one hour.
+    # Keep the per-batch monitor alive for up to 24 hours before queue-level retries.
+    for _ in range(2880):
         checkpoint = job / "predictions.jsonl"
         rows = (
             []
