@@ -16,6 +16,7 @@ import torch
 import yaml
 from dotenv import load_dotenv
 from fast_chunks import export_leaves
+
 from raptor_bench.config import Limits, ProviderConfig, TreeConfig
 from raptor_bench.indexing import SBERTEncoder, Tokenizer, build_tree
 from raptor_bench.io import read_json, write_json
@@ -23,7 +24,19 @@ from raptor_bench.paper_datasets import load_paper_cohort
 from raptor_bench.providers import Budget, Gateway, ProviderFailure
 
 RATES = {"prompt_tokens": 0.15, "completion_tokens": 0.50}
-PREVIOUS_WRITER_SHA256 = "5ae2a064b67e12b31e93b2a73f50a3a01977094dcac394ae549ea72314b58c4f"
+PREVIOUS_WRITER_SHA256 = {
+    "5ae2a064b67e12b31e93b2a73f50a3a01977094dcac394ae549ea72314b58c4f",
+    "4e9e6d4b3301029ad362a219ff695497f7c3d3baf1b25d1bb926d430e568ce97",
+}
+
+
+def trim_incomplete_tail(text: str) -> str | None:
+    """Return the last complete sentence when a provider ends with a fragment."""
+    matches = list(re.finditer(r"""[.!?]["'’”)\]]*(?=\s|$)""", text))
+    if not matches:
+        return None
+    complete = text[: matches[-1].end()].strip()
+    return complete if complete != text.strip() else None
 
 
 class SharedEncoder:
@@ -71,6 +84,7 @@ def build_document(
         )
         word_limit = max(prompt["minimum_words"], round(target_tokens / prompt["tokens_per_word"]))
         candidates = []
+        trimmed_candidates = []
         limits = dict.fromkeys(
             max(
                 prompt["minimum_words"],
@@ -95,15 +109,24 @@ def build_document(
             text = out["content"].strip()
             if re.search(r"[.!?][\"'’”)\]]*$", text) and encoder.can_embed(text):
                 tokens = tokenizer.count(text)
-                candidates.append((abs(tokens - target_tokens), out, text))
+                candidates.append((abs(tokens - target_tokens), out, text, False))
                 if (
                     tokens <= max(6, math.ceil(target_tokens * prompt["retry_over_target_ratio"]))
                     or len(candidates) == 2
                 ):
                     break
+            else:
+                complete = trim_incomplete_tail(text)
+                if complete and tokenizer.count(complete) >= prompt["minimum_target_tokens"]:
+                    if encoder.can_embed(complete):
+                        trimmed_candidates.append(
+                            (abs(tokenizer.count(complete) - target_tokens), out, complete, True)
+                        )
+        if not candidates:
+            candidates = trimmed_candidates
         if not candidates:
             raise ValueError(f"No complete embeddable summary for article {article}")
-        _, out, text = min(candidates, key=lambda candidate: candidate[0])
+        _, out, text, tail_trimmed = min(candidates, key=lambda candidate: candidate[0])
         responses.append(
             {
                 "finish_reason": out["finish_reason"],
@@ -113,6 +136,7 @@ def build_document(
                 "seconds": out["seconds"],
                 "cache_hit": out["cache_hit"],
                 "target_tokens": target_tokens,
+                "tail_trimmed": tail_trimmed,
             }
         )
         return text
@@ -284,7 +308,7 @@ def main():
     if contract_path.exists():
         existing_contract = read_json(contract_path)
         old_writer = existing_contract["writer_sha256"]
-        if old_writer == PREVIOUS_WRITER_SHA256:
+        if old_writer in PREVIOUS_WRITER_SHA256:
             existing_contract["writer_sha256"] = contract["writer_sha256"]
         if overrides and "operational_limits" not in existing_contract:
             existing_contract["operational_limits"] = contract["operational_limits"]
