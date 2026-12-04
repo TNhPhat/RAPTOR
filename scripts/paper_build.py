@@ -27,16 +27,18 @@ RATES = {"prompt_tokens": 0.15, "completion_tokens": 0.50}
 PREVIOUS_WRITER_SHA256 = {
     "5ae2a064b67e12b31e93b2a73f50a3a01977094dcac394ae549ea72314b58c4f",
     "4e9e6d4b3301029ad362a219ff695497f7c3d3baf1b25d1bb926d430e568ce97",
+    "c92e468c374da3d999c7c3e57dff2ad8b254cbd9bf888b91640d28d8bca55ba9",
 }
 
 
-def trim_incomplete_tail(text: str) -> str | None:
-    """Return the last complete sentence when a provider ends with a fragment."""
+def trim_to_embeddable_sentence(text: str, can_embed) -> str | None:
+    """Keep the longest complete sentence prefix that fits the embedding model."""
     matches = list(re.finditer(r"""[.!?]["'’”)\]]*(?=\s|$)""", text))
-    if not matches:
-        return None
-    complete = text[: matches[-1].end()].strip()
-    return complete if complete != text.strip() else None
+    for match in reversed(matches):
+        complete = text[: match.end()].strip()
+        if complete != text.strip() and can_embed(complete):
+            return complete
+    return None
 
 
 class SharedEncoder:
@@ -116,12 +118,11 @@ def build_document(
                 ):
                     break
             else:
-                complete = trim_incomplete_tail(text)
+                complete = trim_to_embeddable_sentence(text, encoder.can_embed)
                 if complete and tokenizer.count(complete) >= prompt["minimum_target_tokens"]:
-                    if encoder.can_embed(complete):
-                        trimmed_candidates.append(
-                            (abs(tokenizer.count(complete) - target_tokens), out, complete, True)
-                        )
+                    trimmed_candidates.append(
+                        (abs(tokenizer.count(complete) - target_tokens), out, complete, True)
+                    )
         if not candidates:
             candidates = trimmed_candidates
         if not candidates:
