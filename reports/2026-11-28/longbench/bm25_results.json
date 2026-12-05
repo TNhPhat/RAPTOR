@@ -1,0 +1,63 @@
+{
+  "metric": "LongBench answer token F1",
+  "manifest_sha256": "07da816114cc8ebc07f90879f9b64b0640419e4a4556ec0a53791880e8c57c13",
+  "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+  "results": {
+    "hotpotqa": {
+      "questions": 200,
+      "answer_f1": 0.44679502442002444,
+      "reader_seconds_total": 212.2723530180001,
+      "reader_seconds_mean": 1.0613617650900005,
+      "batches": [
+        {
+          "batch": 1,
+          "sha256": "a56ee5cb543093692e42abdb3dcdb113b65cf263c986ba2e21be483104841dec",
+          "questions": 50
+        },
+        {
+          "batch": 2,
+          "sha256": "581d6b9b8a1d5df3f78e1f4135604e591f7f0e68f4214aa6ec24bf646ee034de",
+          "questions": 50
+        },
+        {
+          "batch": 3,
+          "sha256": "5e3b7b2e1e401d3e7eb7c1b55e1c1a1760ec00e9d8ec3c48d39ddfa3e1ed9b58",
+          "questions": 50
+        },
+        {
+          "batch": 4,
+          "sha256": "d49c9ef09111c09c3625378ebd8b526af2c770580fd8c23b2d828bbbc4e31b18",
+          "questions": 50
+        }
+      ]
+    },
+    "2wikimqa": {
+      "questions": 200,
+      "answer_f1": 0.37552380952380954,
+      "reader_seconds_total": 323.0438617989996,
+      "reader_seconds_mean": 1.6152193089949982,
+      "batches": [
+        {
+          "batch": 1,
+          "sha256": "77a620dde2f5ba369d70247c07e6c0ccc19d9af6b0e3e73f758d919bbf20ca88",
+          "questions": 50
+        },
+        {
+          "batch": 2,
+          "sha256": "a422445d5d036b1e98e7cc186ff82aadb5c0511741f5f437539bc7d5082ab9c6",
+          "questions": 50
+        },
+        {
+          "batch": 3,
+          "sha256": "ad02ec747c68065c4a3eae09a2fc364322c9dfcd21ea3617181e99d482e7bc6d",
+          "questions": 50
+        },
+        {
+          "batch": 4,
+          "sha256": "e42cfaebbed7c77f8db0bd62b686ce6e3be900a78a906130c7eb864641d7863a",
+          "questions": 50
+        }
+      ]
+    }
+  }
+}
