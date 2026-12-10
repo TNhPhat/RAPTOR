@@ -22,7 +22,7 @@ The frozen NarrativeQA manifest retains the full 355-story report candidate set.
 | Level | Status | What is available |
 |---|---|---|
 | L1: score saved answers | Source available; official scoring not run during cleanup | Scorers, saved predictions in the handoff ZIP, frozen IDs, exact NarrativeQA evaluated cohort and evaluator provenance |
-| L2: replay the reader | Not run | Reader scripts and saved tree exports exist in the handoff ZIP; GPU inference was not launched |
+| L2: replay the reader | Not run | Reader scripts are in the repository, and saved trees are in the Drive ZIP |
 | L3: full reproduction | Not run | Build and launch source/config are present; raw source payloads, live summarization API calls and end-to-end rebuild were not used in cleanup |
 
 ## Checks
@@ -30,8 +30,8 @@ The frozen NarrativeQA manifest retains the full 355-story report candidate set.
 - Config and frozen-manifest SHA-256 values read and compared with saved log metadata.
 - Answer condition counts, unique question IDs, article mappings and subset coverage checked against frozen manifests. These are integrity checks, not score calculations.
 - Saved metrics copied from the final `benchmark_metrics.csv` files. No metric was recomputed.
-- Full baseline `pytest -q` was started with the repository's Numba-disabled test setup but stopped after the UMAP/GMM test continued consuming CPU for several minutes. It is not marked as passed. Targeted tests and static checks are recorded in `SUBMISSION_VALIDATION.md`.
-- Artifact ZIP CRC was checked before these files were extracted into the submission metadata. External artifact access and data redistribution rights remain unverified.
+- Full baseline `pytest -q` was started with the repository's Numba-disabled test setup but stopped after the UMAP/GMM test continued consuming CPU for several minutes. It is not marked as passed. The follow-up run passed 38 tests with the UMAP/GMM test deselected. Lint, formatting, compilation, lockfile validation, and the synthetic demo also passed.
+- The local artifact ZIP passed its CRC check. An anonymous Drive request returned ZIP bytes and the expected file size. Data redistribution rights remain unverified.
 
 ## Optional commands
 

@@ -1,11 +1,18 @@
 # Benchmark artifact bundle
 
-The full per-question answers, per-dataset metrics, tree statistics, tree archives, and frozen manifests are stored outside Git. The local consolidated bundle is at the ignored `results/final/logs/` path. Google Drive upload is pending because the rclone OAuth sign-in app reached its rate limit; no benchmark is being rerun or rescored for this transfer.
+[Download the benchmark data and logs ZIP from Google Drive](https://drive.google.com/file/d/1oLz3RiMNYzR-9U3xxGWOIMwxZe5EV5l6/view?usp=sharing).
 
-The bundle mirrors the repository layout under `results/final/logs/`. It includes the saved answer JSONL files, metric CSVs, tree-stat CSVs, tree ZIPs, resolved config, and manifests. The repository retains compact result tables and SHA-256 provenance in `results/run_registry.json`.
+- Drive filename: `raptor-benchmark-data-logs.zip`
+- Size: 889,849,215 bytes (about 849 MiB)
+- SHA-256 of the prepared archive: `09957de2d813fb5cb86c51e3147b8d96d94c216a52b40fb79ef4382cd65fcc34`
 
-- **Drive destination:** `RAPTOR_Lab03_Final_Benchmark_Artifacts_2026-12-10`
-- **Folder URL:** not created yet.
-- **Access:** no Drive folder has been created or shared; sharing permissions have not been changed.
+Extract the ZIP at the repository root. The archive uses these paths:
 
-Raw source dataset payloads are not part of the bundle. The tree exports and prediction logs contain derived text from benchmark sources; check the source dataset terms before sharing the folder beyond the project.
+- `data/`: frozen manifests and prepared JSONL inputs for QuALITY and LongBench.
+- `data/upstream/`: QASPER v0.3 archives, including the evaluator, and the pinned NarrativeQA metadata and full-story snapshot.
+- `results/final/logs/`: saved per-question answers, metrics, tree statistics, and tree archives for the five benchmark datasets.
+- `results/audit/`: saved audit records.
+
+The repository provides the benchmark source and pins configuration snapshots and exact evaluated question IDs. See [the run registry](../results/run_registry.json) for per-file hashes and [reproducibility status](reproducibility.md) for validation coverage. The ZIP includes the full NarrativeQA story snapshot. Review dataset terms before redistributing it.
+
+To verify the ZIP after downloading, run `Get-FileHash -Algorithm SHA256 raptor-benchmark-data-logs.zip` in PowerShell or `sha256sum raptor-benchmark-data-logs.zip` on Linux.

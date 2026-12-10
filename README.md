@@ -50,7 +50,7 @@ To use the optional GLM summarizer, install the model extra and configure `FEATH
 
 The optional scorers are `scripts/score_paper.py` and `scripts/score_bm25.py`. They can be inspected with `--help`. NarrativeQA's observed subset is described by [`data/evaluated_cohorts.json`](data/evaluated_cohorts.json); pass it with `--evaluated-cohort` when scoring that subset. Scorer output must go to a new path so saved results are not overwritten. Official predictions were not rescored during this cleanup.
 
-The consolidated answer logs, per-dataset metrics, tree statistics, configs, manifests and tree archives are excluded from Git. The local bundle remains under the ignored `results/final/logs/` path; the Drive upload is pending. The repository keeps compact results and per-file hashes in [`results/run_registry.json`](results/run_registry.json). No official predictions were rescored during cleanup.
+The consolidated answer logs, per-dataset metrics, tree statistics, configs, manifests and tree archives are excluded from Git. Download the [benchmark data and logs ZIP](https://drive.google.com/file/d/1oLz3RiMNYzR-9U3xxGWOIMwxZe5EV5l6/view?usp=sharing) from Google Drive. See [artifact contents and extraction steps](docs/artifacts.md). The repository keeps compact results and per-file hashes in [`results/run_registry.json`](results/run_registry.json). No official predictions were rescored during cleanup.
 
 ## Protocol and status
 
