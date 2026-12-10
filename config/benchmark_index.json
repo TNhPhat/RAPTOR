@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "pinned_default_config": {
+    "path": "config/final.yaml",
+    "sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6"
+  },
+  "resolved_configs": {
+    "d8253440e25a9c48f5f0fc8c6620615081bd62f402594791c4cbcec412a1f62a": {
+      "path": "config/resolved/d8253440e25a9c48f5f0fc8c6620615081bd62f402594791c4cbcec412a1f62a.yaml",
+      "sha256": "d8253440e25a9c48f5f0fc8c6620615081bd62f402594791c4cbcec412a1f62a",
+      "source": "final tree archive final.yaml"
+    },
+    "a3b77ce039650aee15a6f26996f2cdcf76d6e726fe6148036d2dfe366f35ab96": {
+      "path": "config/resolved/a3b77ce039650aee15a6f26996f2cdcf76d6e726fe6148036d2dfe366f35ab96.yaml",
+      "sha256": "a3b77ce039650aee15a6f26996f2cdcf76d6e726fe6148036d2dfe366f35ab96",
+      "source": "final tree archive final.yaml"
+    }
+  },
+  "datasets": {
+    "quality": {
+      "config_hashes": {
+        "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6": "config/final.yaml"
+      },
+      "official_split": "dev",
+      "seeds": [
+        "42",
+        "43",
+        "44"
+      ],
+      "conditions": [
+        "C",
+        "D"
+      ]
+    },
+    "qasper": {
+      "config_hashes": {
+        "d8253440e25a9c48f5f0fc8c6620615081bd62f402594791c4cbcec412a1f62a": "config/resolved/d8253440e25a9c48f5f0fc8c6620615081bd62f402594791c4cbcec412a1f62a.yaml"
+      },
+      "official_split": "test",
+      "seeds": [
+        "42"
+      ],
+      "conditions": [
+        "C",
+        "D"
+      ]
+    },
+    "narrativeqa": {
+      "config_hashes": {
+        "a3b77ce039650aee15a6f26996f2cdcf76d6e726fe6148036d2dfe366f35ab96": "config/resolved/a3b77ce039650aee15a6f26996f2cdcf76d6e726fe6148036d2dfe366f35ab96.yaml"
+      },
+      "official_split": "test",
+      "seeds": [
+        "42"
+      ],
+      "conditions": [
+        "C",
+        "D"
+      ]
+    },
+    "hotpotqa": {
+      "config_hashes": {
+        "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6": "config/final.yaml"
+      },
+      "official_split": "test",
+      "seeds": [
+        "42"
+      ],
+      "conditions": [
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "2wikimqa": {
+      "config_hashes": {
+        "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6": "config/final.yaml"
+      },
+      "official_split": "test",
+      "seeds": [
+        "42"
+      ],
+      "conditions": [
+        "B",
+        "C",
+        "D"
+      ]
+    }
+  }
+}

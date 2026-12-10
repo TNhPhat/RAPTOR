@@ -1,0 +1,27 @@
+dataset,method,seed,metric,score_0_100,N
+quality,C,42,overall accuracy,57.86350148367953,337
+quality,C,43,overall accuracy,57.86350148367953,337
+quality,C,44,overall accuracy,57.86350148367953,337
+quality,D,42,overall accuracy,55.48961424332344,337
+quality,D,43,overall accuracy,60.23738872403561,337
+quality,D,44,overall accuracy,60.83086053412463,337
+quality,C,42,HARD accuracy,52.38095238095239,147
+quality,C,43,HARD accuracy,52.38095238095239,147
+quality,C,44,HARD accuracy,52.38095238095239,147
+quality,D,42,HARD accuracy,51.02040816326531,147
+quality,D,43,HARD accuracy,55.10204081632652,147
+quality,D,44,HARD accuracy,55.78231292517006,147
+qasper,C,42,Answer F1,35.98701386170772,1451
+qasper,D,42,Answer F1,36.485488917514665,1451
+narrativeqa,C,42,bleu_1,9.290202040449362,3863
+narrativeqa,C,42,bleu_4,2.431047836880352,3863
+narrativeqa,C,42,rouge_l,25.46654545875881,3863
+narrativeqa,C,42,meteor,14.957747352603503,3863
+narrativeqa,D,42,bleu_1,10.421113168073385,3863
+narrativeqa,D,42,bleu_4,2.7348896653153503,3863
+narrativeqa,D,42,rouge_l,28.470972798306338,3863
+narrativeqa,D,42,meteor,17.356110720075073,3863
+hotpotqa,C,42,token_f1,39.115047942253824,200
+hotpotqa,D,42,token_f1,39.779623644329526,200
+2wikimqa,C,42,token_f1,43.2718253968254,200
+2wikimqa,D,42,token_f1,40.292857142857144,200

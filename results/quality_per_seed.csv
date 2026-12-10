@@ -1,0 +1,13 @@
+dataset,method,seed,metric,score_0_100,N
+quality,C,42,overall accuracy,57.86350148367953,337
+quality,C,43,overall accuracy,57.86350148367953,337
+quality,C,44,overall accuracy,57.86350148367953,337
+quality,D,42,overall accuracy,55.48961424332344,337
+quality,D,43,overall accuracy,60.23738872403561,337
+quality,D,44,overall accuracy,60.83086053412463,337
+quality,C,42,HARD accuracy,52.38095238095239,147
+quality,C,43,HARD accuracy,52.38095238095239,147
+quality,C,44,HARD accuracy,52.38095238095239,147
+quality,D,42,HARD accuracy,51.02040816326531,147
+quality,D,43,HARD accuracy,55.10204081632652,147
+quality,D,44,HARD accuracy,55.78231292517006,147

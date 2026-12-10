@@ -12,7 +12,6 @@ from pathlib import Path
 from threading import Lock
 
 import numpy as np
-import torch
 import yaml
 from dotenv import load_dotenv
 from fast_chunks import export_leaves
@@ -333,6 +332,8 @@ def main():
         else:
             pending.append(article)
     if pending:
+        import torch
+
         torch.set_num_threads(1)
         torch.set_num_interop_threads(1)
         encoder = SharedEncoder(config["embedding"])

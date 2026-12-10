@@ -10,7 +10,15 @@ import time
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-OWNER = os.environ.get("RAPTOR_KAGGLE_OWNER", "phattruongpo344")
+
+def kaggle_owner() -> str:
+    """Return the explicitly configured Kaggle owner for optional submissions."""
+    owner = os.environ.get("RAPTOR_KAGGLE_OWNER", "").strip()
+    if not owner:
+        raise RuntimeError("Set RAPTOR_KAGGLE_OWNER before using Kaggle submission commands")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", owner):
+        raise ValueError("RAPTOR_KAGGLE_OWNER contains unsupported characters")
+    return owner
 
 
 def sha(path):
@@ -81,12 +89,13 @@ def expected(job):
 
 
 def publication(repo, job, export, files):
+    owner = kaggle_owner()
     dataset = export["dataset"]
     role = export["cohort"].split("/")[1]
     batch = export["batch"]
     slug = f"raptor-paper-{dataset}-{role}-b{batch}"
     info = {
-        "dataset": f"{OWNER}/{slug}",
+        "dataset": f"{owner}/{slug}",
         "input_sha256": sha(files["test_export.json"]),
         "config_sha256": export["config_sha256"],
         "manifest_sha256": export["frozen_manifest_sha256"],
@@ -179,6 +188,7 @@ def validate(rows, export, questions, input_sha):
 
 
 def submit(repo, job, export, questions, info, done):
+    owner = kaggle_owner()
     template = (repo / "scripts/kaggle_paper_openqa.py").read_text(encoding="utf-8")
     if template.count("EXPORT_SHA256_PLACEHOLDER") != 1:
         raise ValueError("Unexpected Kaggle paper kernel template")
@@ -190,7 +200,7 @@ def submit(repo, job, export, questions, info, done):
     dataset = export["dataset"]
     role = export["cohort"].split("/")[1]
     batch = export["batch"]
-    kernel = f"{OWNER}/raptor-{dataset}-{role}-c-d-batch-{batch}"
+    kernel = f"{owner}/raptor-{dataset}-{role}-c-d-batch-{batch}"
     write(
         stage / "kernel-metadata.json",
         {
@@ -220,7 +230,7 @@ def submit(repo, job, export, questions, info, done):
         raise RuntimeError(f"Paper kernel push failed: {detail[-800:]}")
     version = re.search(r"Kernel version (\d+) successfully pushed", detail)
     link = re.search(r"https://www\.kaggle\.com/code/([\w-]+/[\w-]+)", detail)
-    if not version or not link or not link[1].startswith(OWNER + "/"):
+    if not version or not link or not link[1].startswith(owner + "/"):
         raise RuntimeError(f"Cannot parse Kaggle submission: {detail[-800:]}")
     write(
         job / "submission.json",

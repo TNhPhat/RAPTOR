@@ -229,8 +229,17 @@ data/*
 !data/manifest.json
 runs/
 artifacts/
+results/final/logs/
 .cache/
 .uv-cache/
 .python/
 .tmp/
 configs/local-*.yaml
+
+# Local Kaggle credentials and account state
+.kaggle/
+kaggle.json
+**/kaggle.json
+
+!data/paper_benchmarks_manifest.json
+!data/evaluated_cohorts.json
