@@ -51,6 +51,58 @@ def predictions(path: Path, selection: dict, dataset: str, role: str) -> dict[st
     return rows
 
 
+def load_selection(
+    entry: dict,
+    dataset: str,
+    role: str,
+    manifest_sha256: str,
+    evaluated_cohort_path: Path | None,
+) -> tuple[dict, str]:
+    """Load the frozen selection or validate an explicit evaluated subset."""
+    frozen = entry["selection"][role]
+    if evaluated_cohort_path is None:
+        return frozen, "full_frozen_cohort"
+    if role != "report":
+        raise ValueError("An evaluated-cohort file is only valid for the report role")
+    cohort_file = json.loads(evaluated_cohort_path.read_text(encoding="utf-8"))
+    if cohort_file.get("schema_version") != 1:
+        raise ValueError("Unsupported evaluated-cohort schema")
+    try:
+        cohort = cohort_file["datasets"][dataset]
+        selection = cohort["selection"]
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"Evaluated cohort does not contain {dataset}") from error
+    if (
+        cohort.get("role") != role
+        or cohort.get("source_manifest_sha256") != manifest_sha256
+        or selection.get("official_split") != frozen["official_split"]
+    ):
+        raise ValueError("Evaluated cohort provenance differs from the frozen selection")
+
+    frozen_ids = {
+        qid: str(article["article_id"])
+        for article in frozen["articles"]
+        for qid in article["question_ids"]
+    }
+    selected_ids: set[str] = set()
+    selected_articles: set[str] = set()
+    for article in selection.get("articles", []):
+        article_id = str(article.get("article_id", ""))
+        question_ids = article.get("question_ids", [])
+        if not article_id or article_id in selected_articles or not question_ids:
+            raise ValueError("Evaluated cohort has an empty or duplicate article")
+        selected_articles.add(article_id)
+        for question_id in question_ids:
+            if question_id in selected_ids or frozen_ids.get(question_id) != article_id:
+                raise ValueError(
+                    f"Evaluated cohort has an unknown or duplicate question: {question_id}"
+                )
+            selected_ids.add(question_id)
+    if not selected_ids:
+        raise ValueError("Evaluated cohort is empty")
+    return selection, cohort.get("scope", "evaluated_subset")
+
+
 def qasper_gold(repo: Path, entry: dict, selection: dict):
     info = entry["files"][selection["official_split"]]
     archive = repo / "data/upstream" / info["archive"]
@@ -150,6 +202,11 @@ def main() -> None:
     parser.add_argument("--repo", required=True, type=Path)
     parser.add_argument("--dataset", required=True, choices=("qasper", "narrativeqa"))
     parser.add_argument("--role", required=True, choices=("pilot", "report"))
+    parser.add_argument(
+        "--evaluated-cohort",
+        type=Path,
+        help="Optional exact-ID report subset manifest; default is the full frozen cohort.",
+    )
     parser.add_argument("--predictions", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
@@ -157,7 +214,14 @@ def main() -> None:
     manifest_blob = (repo / "data/paper_benchmarks_manifest.json").read_bytes()
     manifest = json.loads(manifest_blob)
     entry = manifest["datasets"][args.dataset]
-    selection = entry["selection"][args.role]
+    manifest_sha256 = digest(manifest_blob)
+    selection, scope = load_selection(
+        entry,
+        args.dataset,
+        args.role,
+        manifest_sha256,
+        args.evaluated_cohort,
+    )
     rows = predictions(args.predictions, selection, args.dataset, args.role)
     reader = yaml.safe_load((repo / "config/final.yaml").read_bytes())["reader"]
     diagnostics = {
@@ -180,7 +244,12 @@ def main() -> None:
     provenance = {
         "dataset": args.dataset,
         "cohort": args.role,
-        "manifest_sha256": digest(manifest_blob),
+        "official_split": selection["official_split"],
+        "scope": scope,
+        "manifest_sha256": manifest_sha256,
+        "evaluated_cohort_sha256": (
+            digest(args.evaluated_cohort.read_bytes()) if args.evaluated_cohort else None
+        ),
         "predictions_sha256": digest(args.predictions.read_bytes()),
     }
     if args.dataset == "qasper":

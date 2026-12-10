@@ -9,9 +9,18 @@ import subprocess
 import time
 from pathlib import Path
 
-OWNER = os.environ.get("RAPTOR_KAGGLE_OWNER", "phattruongpo344")
 TASKS = ("hotpotqa", "2wikimqa")
 BATCHES = range(1, 5)
+
+
+def kaggle_owner() -> str:
+    """Return the explicitly configured Kaggle owner for optional submissions."""
+    owner = os.environ.get("RAPTOR_KAGGLE_OWNER", "").strip()
+    if not owner:
+        raise RuntimeError("Set RAPTOR_KAGGLE_OWNER before using Kaggle submission commands")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", owner):
+        raise ValueError("RAPTOR_KAGGLE_OWNER contains unsupported characters")
+    return owner
 
 
 def sha(path):
@@ -101,6 +110,7 @@ def validate_rows(rows, export, ids, input_sha):
 
 
 def submit(repo, root, task, batch):
+    owner = kaggle_owner()
     old, job = job_paths(repo, root, task, batch)
     export, ids = expected_ids(old)
     input_sha = sha(old / "local/kaggle-input/test_export.json")
@@ -116,7 +126,7 @@ def submit(repo, root, task, batch):
     mirror = job / "publication.json"
     publication = read(mirror if mirror.exists() else old / "publication.json")
     if publication["input_sha256"] != input_sha or not publication["dataset"].startswith(
-        OWNER + "/"
+        owner + "/"
     ):
         raise ValueError("Published dataset does not match local export")
     kernel = job / "kernel"
@@ -124,7 +134,7 @@ def submit(repo, root, task, batch):
     code = source(repo).replace("EXPORT_SHA256_PLACEHOLDER", input_sha)
     code = code.replace("SKIP_ARTICLES = ()", f"SKIP_ARTICLES = {tuple(sorted(skipped))!r}")
     (kernel / "kaggle_bm25_openqa.py").write_text(code, encoding="utf-8")
-    kernel_id = f"{OWNER}/raptor-longbench-{task}-bm25-batch-{batch}"
+    kernel_id = f"{owner}/raptor-longbench-{task}-bm25-batch-{batch}"
     write(
         kernel / "kernel-metadata.json",
         {
@@ -154,7 +164,7 @@ def submit(repo, root, task, batch):
         raise RuntimeError(f"Kernel push failed for {task}/{batch}: {detail[-800:]}")
     version = re.search(r"Kernel version (\d+) successfully pushed", detail)
     link = re.search(r"https://www\.kaggle\.com/code/([\w-]+/[\w-]+)", detail)
-    if not version or not link or not link[1].startswith(OWNER + "/"):
+    if not version or not link or not link[1].startswith(owner + "/"):
         raise RuntimeError(f"Cannot parse submission: {detail[-800:]}")
     receipt = {
         "kernel": link[1],

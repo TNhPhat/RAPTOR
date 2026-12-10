@@ -1,0 +1,390 @@
+{
+  "schema_version": 1,
+  "source_snapshot": {
+    "base_commit": "6bf84336caaa2718dc122ac79d28578a7c71b591",
+    "base_branch": "feat/benchmark-lab03",
+    "cleanup_branch": "clean/submission-benchmark-2026-12-10"
+  },
+  "metric_processing": "Copied from saved benchmark_metrics.csv files; no official predictions were rescored during cleanup.",
+  "datasets": {
+    "quality": {
+      "cohort_ref": "data/evaluated_cohorts.json#/datasets/quality",
+      "article_count": 18,
+      "question_count": 337,
+      "official_split": "dev",
+      "tree_seeds": [
+        "42",
+        "43",
+        "44"
+      ],
+      "conditions": {
+        "C": {
+          "42": {
+            "rows": 337,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": null,
+            "packing_policy_rows": {
+              "unspecified": 337
+            },
+            "answer_log_path": "results/final/logs/quality/answers.jsonl",
+            "answer_log_sha256": "99bef11fdb75448b0f56af6b8685a020fb9a641f475c217b36296956eadf7456"
+          },
+          "43": {
+            "rows": 337,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": null,
+            "packing_policy_rows": {
+              "unspecified": 337
+            },
+            "answer_log_path": "results/final/logs/quality/answers.jsonl",
+            "answer_log_sha256": "99bef11fdb75448b0f56af6b8685a020fb9a641f475c217b36296956eadf7456"
+          },
+          "44": {
+            "rows": 337,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": null,
+            "packing_policy_rows": {
+              "unspecified": 337
+            },
+            "answer_log_path": "results/final/logs/quality/answers.jsonl",
+            "answer_log_sha256": "99bef11fdb75448b0f56af6b8685a020fb9a641f475c217b36296956eadf7456"
+          }
+        },
+        "D": {
+          "42": {
+            "rows": 337,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": null,
+            "packing_policy_rows": {
+              "unspecified": 337
+            },
+            "answer_log_path": "results/final/logs/quality/answers.jsonl",
+            "answer_log_sha256": "99bef11fdb75448b0f56af6b8685a020fb9a641f475c217b36296956eadf7456"
+          },
+          "43": {
+            "rows": 337,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": null,
+            "packing_policy_rows": {
+              "unspecified": 337
+            },
+            "answer_log_path": "results/final/logs/quality/answers.jsonl",
+            "answer_log_sha256": "99bef11fdb75448b0f56af6b8685a020fb9a641f475c217b36296956eadf7456"
+          },
+          "44": {
+            "rows": 337,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": null,
+            "packing_policy_rows": {
+              "unspecified": 337
+            },
+            "answer_log_path": "results/final/logs/quality/answers.jsonl",
+            "answer_log_sha256": "99bef11fdb75448b0f56af6b8685a020fb9a641f475c217b36296956eadf7456"
+          }
+        }
+      },
+      "saved_metric_path": "results/final/logs/quality/benchmark_metrics.csv",
+      "saved_metric_sha256": "86c261951cef0de2be325b250808eedb30826ef618bfefaf51db4a75b4635edb",
+      "tree_stats": {
+        "path": "results/final/logs/quality/tree_stats.csv",
+        "rows": 54,
+        "sha256": "bb5452f6881f8adf29f8dba825df25a81bfdf4468b91d46940bdd59720a7d320"
+      },
+      "tree_archives": [
+        {
+          "path": "results/final/logs/quality/trees/seed-42.zip",
+          "bytes": 4331140,
+          "sha256": "660c8beeadc161d82aa3d4e3a4aee300eacef93b4f60f28b305a7524ffd350fd",
+          "embedded_config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6"
+        },
+        {
+          "path": "results/final/logs/quality/trees/seed-43.zip",
+          "bytes": 4361723,
+          "sha256": "289e34c0905e6ba7f2f4e97a4acd76259d94864935a34e2dbcef50e088371f44",
+          "embedded_config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6"
+        },
+        {
+          "path": "results/final/logs/quality/trees/seed-44.zip",
+          "bytes": 4380586,
+          "sha256": "a23eeec2f4392b50eec2756dee63e7459fcbfc6cc4422cf2e13e128e9507f506",
+          "embedded_config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6"
+        }
+      ],
+      "answers": {
+        "path": "results/final/logs/quality/answers.jsonl",
+        "sha256": "99bef11fdb75448b0f56af6b8685a020fb9a641f475c217b36296956eadf7456",
+        "rows": 5055
+      }
+    },
+    "qasper": {
+      "cohort_ref": "data/evaluated_cohorts.json#/datasets/qasper",
+      "article_count": 416,
+      "question_count": 1451,
+      "official_split": "test",
+      "tree_seeds": [
+        "42"
+      ],
+      "conditions": {
+        "C": {
+          "42": {
+            "rows": 1451,
+            "config_sha256": "d8253440e25a9c48f5f0fc8c6620615081bd62f402594791c4cbcec412a1f62a",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+            "packing_policy_rows": {
+              "unspecified": 1451
+            },
+            "answer_log_path": "results/final/logs/qasper/answers.jsonl",
+            "answer_log_sha256": "d14f7fe5545f04ff242aed4e59c0f4efff32d4127bcc3a21249a5702464608d2"
+          }
+        },
+        "D": {
+          "42": {
+            "rows": 1451,
+            "config_sha256": "d8253440e25a9c48f5f0fc8c6620615081bd62f402594791c4cbcec412a1f62a",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+            "packing_policy_rows": {
+              "reader_facing_resummary_keep_original_embeddings": 4,
+              "skip_oversized_nodes_top_100": 1447
+            },
+            "answer_log_path": "results/final/logs/qasper/answers.jsonl",
+            "answer_log_sha256": "d14f7fe5545f04ff242aed4e59c0f4efff32d4127bcc3a21249a5702464608d2"
+          }
+        }
+      },
+      "saved_metric_path": "results/final/logs/qasper/benchmark_metrics.csv",
+      "saved_metric_sha256": "06e3158bb90d98ede67850bd09effb300f48ad6acb8d3bd72b8a82f63e5f9342",
+      "tree_stats": {
+        "path": "results/final/logs/qasper/tree_stats.csv",
+        "rows": 416,
+        "sha256": "f513d74c7611279e073f2715b1c5ca03cb71bfbd9861aa6dc9c1d670f8a875d8"
+      },
+      "tree_archives": [
+        {
+          "path": "results/final/logs/qasper/trees/final_trees.zip",
+          "bytes": 94892694,
+          "sha256": "e1b31543047f7107c15035440ba935eabdaf60a7ad12d3c9714427411bba1380",
+          "embedded_config_sha256": "d8253440e25a9c48f5f0fc8c6620615081bd62f402594791c4cbcec412a1f62a"
+        }
+      ],
+      "answers": {
+        "path": "results/final/logs/qasper/answers.jsonl",
+        "sha256": "d14f7fe5545f04ff242aed4e59c0f4efff32d4127bcc3a21249a5702464608d2",
+        "rows": 2902
+      }
+    },
+    "narrativeqa": {
+      "cohort_ref": "data/evaluated_cohorts.json#/datasets/narrativeqa",
+      "article_count": 130,
+      "question_count": 3863,
+      "official_split": "test",
+      "tree_seeds": [
+        "42"
+      ],
+      "conditions": {
+        "C": {
+          "42": {
+            "rows": 3863,
+            "config_sha256": "a3b77ce039650aee15a6f26996f2cdcf76d6e726fe6148036d2dfe366f35ab96",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+            "packing_policy_rows": {
+              "unspecified": 3863
+            },
+            "answer_log_path": "results/final/logs/narrativeqa/answers.jsonl",
+            "answer_log_sha256": "82d2e83c1ffe8698504bc68ae20607c69ef792da6b0b31eada5f0b3c75f10a78"
+          }
+        },
+        "D": {
+          "42": {
+            "rows": 3863,
+            "config_sha256": "a3b77ce039650aee15a6f26996f2cdcf76d6e726fe6148036d2dfe366f35ab96",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+            "packing_policy_rows": {
+              "reader_facing_resummary_keep_original_embeddings": 538,
+              "skip_oversized_nodes_top_100": 3325
+            },
+            "answer_log_path": "results/final/logs/narrativeqa/answers.jsonl",
+            "answer_log_sha256": "82d2e83c1ffe8698504bc68ae20607c69ef792da6b0b31eada5f0b3c75f10a78"
+          }
+        }
+      },
+      "saved_metric_path": "results/final/logs/narrativeqa/benchmark_metrics.csv",
+      "saved_metric_sha256": "45fa1e64d630f4c2414e79ffd238b82a50ce680c8e6604a49a0ce18012ba1f44",
+      "tree_stats": {
+        "path": "results/final/logs/narrativeqa/tree_stats.csv",
+        "rows": 130,
+        "sha256": "b65c7e70ac23b8a24d64ca80312ebd79a35114e5acc33b6ec2e877512910df96"
+      },
+      "tree_archives": [
+        {
+          "path": "results/final/logs/narrativeqa/trees/final_trees.zip",
+          "bytes": 320180455,
+          "sha256": "7f61964ade83fde027b02879bbdfeadb6559ce27797da418dabb406e96f6e840",
+          "embedded_config_sha256": "a3b77ce039650aee15a6f26996f2cdcf76d6e726fe6148036d2dfe366f35ab96"
+        }
+      ],
+      "answers": {
+        "path": "results/final/logs/narrativeqa/answers.jsonl",
+        "sha256": "82d2e83c1ffe8698504bc68ae20607c69ef792da6b0b31eada5f0b3c75f10a78",
+        "rows": 7726
+      }
+    },
+    "hotpotqa": {
+      "cohort_ref": "data/evaluated_cohorts.json#/datasets/hotpotqa",
+      "article_count": 200,
+      "question_count": 200,
+      "official_split": "test",
+      "tree_seeds": [
+        "42"
+      ],
+      "conditions": {
+        "B": {
+          "42": {
+            "rows": 200,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+            "packing_policy_rows": {
+              "unspecified": 200
+            },
+            "answer_log_path": "results/final/logs/hotpotqa/answers.jsonl",
+            "answer_log_sha256": "f232ff58479f3ce0563fcea3f82ae35052cab95cd992ba81baf90004e8241f43"
+          }
+        },
+        "C": {
+          "42": {
+            "rows": 200,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": null,
+            "packing_policy_rows": {
+              "unspecified": 200
+            },
+            "answer_log_path": "results/final/logs/hotpotqa/answers.jsonl",
+            "answer_log_sha256": "f232ff58479f3ce0563fcea3f82ae35052cab95cd992ba81baf90004e8241f43"
+          }
+        },
+        "D": {
+          "42": {
+            "rows": 200,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+            "packing_policy_rows": {
+              "reader_facing_resummary_keep_original_embeddings": 10,
+              "skip_oversized_nodes_top_100": 190
+            },
+            "answer_log_path": "results/final/logs/hotpotqa/answers.jsonl",
+            "answer_log_sha256": "f232ff58479f3ce0563fcea3f82ae35052cab95cd992ba81baf90004e8241f43"
+          }
+        }
+      },
+      "saved_metric_path": "results/final/logs/hotpotqa/benchmark_metrics.csv",
+      "saved_metric_sha256": "bbe42bf5755d5b830df499181f60fbef2da4444771b90f0a2e5ee8a86bfe4feb",
+      "tree_stats": {
+        "path": "results/final/logs/hotpotqa/tree_stats.csv",
+        "rows": 200,
+        "sha256": "84229d682485ce9dc569f2300662c2d1beb92149624b8e059006e1193463540d"
+      },
+      "tree_archives": [
+        {
+          "path": "results/final/logs/hotpotqa/trees/final_trees.zip",
+          "bytes": 112713373,
+          "sha256": "38c80478496b5efb67f6c859a4efb52254016bb4353ab03c8100986ee77f1ae5",
+          "embedded_config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6"
+        }
+      ],
+      "answers": {
+        "path": "results/final/logs/hotpotqa/answers.jsonl",
+        "sha256": "f232ff58479f3ce0563fcea3f82ae35052cab95cd992ba81baf90004e8241f43",
+        "rows": 800
+      }
+    },
+    "2wikimqa": {
+      "cohort_ref": "data/evaluated_cohorts.json#/datasets/2wikimqa",
+      "article_count": 200,
+      "question_count": 200,
+      "official_split": "test",
+      "tree_seeds": [
+        "42"
+      ],
+      "conditions": {
+        "B": {
+          "42": {
+            "rows": 200,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+            "packing_policy_rows": {
+              "unspecified": 200
+            },
+            "answer_log_path": "results/final/logs/2wikimqa/answers.jsonl",
+            "answer_log_sha256": "9878e50272ede46ae442fb7a5b347df3c2a5b59d65df2f9460b6fa18c6bcf30e"
+          }
+        },
+        "C": {
+          "42": {
+            "rows": 200,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": null,
+            "packing_policy_rows": {
+              "unspecified": 200
+            },
+            "answer_log_path": "results/final/logs/2wikimqa/answers.jsonl",
+            "answer_log_sha256": "9878e50272ede46ae442fb7a5b347df3c2a5b59d65df2f9460b6fa18c6bcf30e"
+          }
+        },
+        "D": {
+          "42": {
+            "rows": 200,
+            "config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6",
+            "reader": "allenai/unifiedqa-v2-t5-3b-1363200",
+            "reader_revision": "290c1acbc0b934e1dc098277a5c2286ecf0f06c8",
+            "packing_policy_rows": {
+              "reader_facing_resummary_keep_original_embeddings": 9,
+              "skip_oversized_nodes_top_100": 191
+            },
+            "answer_log_path": "results/final/logs/2wikimqa/answers.jsonl",
+            "answer_log_sha256": "9878e50272ede46ae442fb7a5b347df3c2a5b59d65df2f9460b6fa18c6bcf30e"
+          }
+        }
+      },
+      "saved_metric_path": "results/final/logs/2wikimqa/benchmark_metrics.csv",
+      "saved_metric_sha256": "290642bc4ea2a9b4262cbff29c37c1d4e5af01f7b4d416bdcdab66fe67c84b97",
+      "tree_stats": {
+        "path": "results/final/logs/2wikimqa/tree_stats.csv",
+        "rows": 200,
+        "sha256": "3f337e3bcf98125dec23b5ffffb84233c8ee08d51433bd515cb28e90e1929703"
+      },
+      "tree_archives": [
+        {
+          "path": "results/final/logs/2wikimqa/trees/final_trees.zip",
+          "bytes": 62659207,
+          "sha256": "9138e6352317b16128265876e17872dd767095e3296741faaefdd16799df7fdf",
+          "embedded_config_sha256": "732ea7420795c578df4b241daba11e5f4798b28742012011a55af6f84e7b19a6"
+        }
+      ],
+      "answers": {
+        "path": "results/final/logs/2wikimqa/answers.jsonl",
+        "sha256": "9878e50272ede46ae442fb7a5b347df3c2a5b59d65df2f9460b6fa18c6bcf30e",
+        "rows": 800
+      }
+    }
+  },
+  "artifact_policy": {
+    "large_final_tree_and_answer_logs": "Drive upload pending; full files are excluded from Git",
+    "cleanup_rescored_official_benchmarks": false,
+    "remote_artifact_link": "pending",
+    "redistribution_rights": "not independently verified; consult docs/artifacts.md before sharing beyond the project"
+  }
+}
