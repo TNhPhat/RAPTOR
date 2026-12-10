@@ -382,9 +382,9 @@
     }
   },
   "artifact_policy": {
-    "large_final_tree_and_answer_logs": "Drive upload pending; full files are excluded from Git",
+    "large_final_tree_and_answer_logs": "Available in the Google Drive artifact ZIP",
     "cleanup_rescored_official_benchmarks": false,
-    "remote_artifact_link": "pending",
+    "remote_artifact_link": "https://drive.google.com/file/d/1oLz3RiMNYzR-9U3xxGWOIMwxZe5EV5l6/view?usp=sharing",
     "redistribution_rights": "not independently verified; consult docs/artifacts.md before sharing beyond the project"
   }
 }
